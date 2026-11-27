@@ -21,6 +21,8 @@ namespace ProjectScannerSaveToSqlServer.DataModels
         public virtual DbSet<ScannerType> ScannerTypes { get; set; }
         public virtual DbSet<Pipeline> Pipelines { get; set; }
         public virtual DbSet<PipelineType> PipelineTypes { get; set; }
+        public virtual DbSet<PipelineDeploymentSetting> PipelineDeploymentSettings { get; set; }
+        public virtual DbSet<PipelineDeploymentVariable> PipelineDeploymentVariables { get; set; }
         public virtual DbSet<ReleaseArtifact> ReleaseArtifacts { get; set; }
         public virtual DbSet<ProjectMetrics> ProjectMetrics { get; set; }
         private readonly string dbConnection = connection;
@@ -105,6 +107,21 @@ namespace ProjectScannerSaveToSqlServer.DataModels
             modelBuilder.Entity <Pipeline>()
                 .HasMany(e => e.ReleaseArtifacts)
                 .WithOne(e => e.Pipeline)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<PipelineDeploymentSetting>(entity =>
+            {
+                entity.Property(e => e.Active).HasDefaultValue(false);
+                entity.HasOne(e => e.Pipeline)
+                    .WithMany(e => e.PipelineDeploymentSettings)
+                    .HasForeignKey(e => e.PipelineId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<PipelineDeploymentVariable>()
+                .HasOne(e => e.DeploymentSettings)
+                .WithMany(e => e.PipelineDeploymentVariables)
+                .HasForeignKey(e => e.DeploymentSettingsId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<PipelineType>()

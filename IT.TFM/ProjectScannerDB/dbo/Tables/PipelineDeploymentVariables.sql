@@ -10,9 +10,9 @@
 ) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
 GO
 
-ALTER TABLE [dbo].[PipelineDeploymentVariables]  ADD  CONSTRAINT [FK_PipelineDeploymentVariables_PipelineDeploymentVariables] FOREIGN KEY([Id])
-REFERENCES [dbo].[PipelineDeploymentVariables] ([Id])
+ALTER TABLE [dbo].[PipelineDeploymentVariables]  ADD  CONSTRAINT [FK_PipelineDeploymentVariables_PipelineDeploymentSettings] FOREIGN KEY([DeploymentSettingsId])
+REFERENCES [dbo].[PipelineDeploymentSettings] ([Id])
 GO
 
-ALTER TABLE [dbo].[PipelineDeploymentVariables] CHECK CONSTRAINT [FK_PipelineDeploymentVariables_PipelineDeploymentVariables]
+ALTER TABLE [dbo].[PipelineDeploymentVariables] CHECK CONSTRAINT [FK_PipelineDeploymentVariables_PipelineDeploymentSettings]
 GO

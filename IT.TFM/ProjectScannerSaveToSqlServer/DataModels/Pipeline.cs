@@ -9,6 +9,7 @@ namespace ProjectScannerSaveToSqlServer.DataModels
         public Pipeline()
         {
             ReleaseArtifacts = [];
+            PipelineDeploymentSettings = [];
         }
 
         public int Id { get; set; }
@@ -92,6 +93,8 @@ namespace ProjectScannerSaveToSqlServer.DataModels
         public virtual Project Project { get; set; }
 
         public virtual ICollection<ReleaseArtifact> ReleaseArtifacts { get; set; }
+
+        public virtual ICollection<PipelineDeploymentSetting> PipelineDeploymentSettings { get; set; }
 
 #nullable enable annotations
         public virtual PipelineType? BlueprintType { get; set; }
