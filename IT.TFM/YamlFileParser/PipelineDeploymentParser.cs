@@ -32,7 +32,9 @@ namespace YamlFileParser
             "productionCanadaEast"
             ];
 
-        private const string valueLine = "value:";
+        private const string namePrefix = "- name";
+
+        private const string valuePrefix = "value";
 
         // variables common to each section/environment
         private const string activeLine = "StageActive";
@@ -253,20 +255,17 @@ namespace YamlFileParser
             {
                 for (var index = 0; index < content.Length; index++)
                 {
-                    var line = content[index];
+                    var line = content[index].Trim();
 
-                    if (line.StartsWith(valueLine))
-                    {
-                        continue;
-                    }
-
-                    if (line.StartsWith(header, StringComparison.Ordinal))
+                    var fields = line.Split(':', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                    if (fields[0].Equals(namePrefix) && fields[1].StartsWith(header, StringComparison.Ordinal))
                     {
                         var valueLine = content[++index]?.Trim() ?? string.Empty;
-                        if (valueLine.StartsWith(valueLine))
+                        var valueFields = valueLine.Split(':', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                        if (valueFields[0].Equals(valuePrefix))
                         {
-                            var value = valueLine[(valueLine.IndexOf(':') + 1)..].Trim();
-                            sectionEntries.Add(new Tuple<string, string>(line[header.Length..], value));
+                            var value = CleanValue(valueFields[1]);
+                            sectionEntries.Add(new Tuple<string, string>(fields[1][header.Length..], value));
                         }
                     }
                 }
@@ -278,12 +277,17 @@ namespace YamlFileParser
             return sections;
         }
 
+        private static string CleanValue(string value)
+        {
+            return value.Replace("'", null).Replace("\"", null).Trim();
+        }
+
         private static void GetCommonSettings(FileItem file, Dictionary<string, Tuple<string, string>[]> sections)
         {
             foreach (var key in sections.Keys)
             {
                 var section = sections[key];
-                if (section == null)
+                if (section == null || section.Length == 0)
                 {
                     continue;
                 }
@@ -303,7 +307,7 @@ namespace YamlFileParser
                     active = false; 
                 }
 
-                file.DeploymentSettings.Environments.Add(new DeploymentEnvironments(key, active, environmentName, pool, vmImage));
+                file.DeploymentSettings.Environments.Add(new DeploymentEnvironment(key, active, environmentName, pool, vmImage));
 
                 // clear these so that they do not get processed again.
                 var emptyEntry = new Tuple<string, string>(string.Empty, string.Empty);
@@ -762,9 +766,9 @@ namespace YamlFileParser
             }
         }
 
-        private static void AddEntry(DeploymentEnvironments environment, Tuple<string, string>[] section, string variableName, string variableKey)
+        private static void AddEntry(DeploymentEnvironment environment, Tuple<string, string>[] section, string variableName, string variableKey)
         {
-            var entry = section.SingleOrDefault(e => e.Item2.Equals(variableName));
+            var entry = section.SingleOrDefault(e => e.Item1.Equals(variableName));
             if (entry != null)
             {
                 environment.Variables.Add(variableKey, entry.Item2);

@@ -31,5 +31,9 @@ namespace ProjectData.Interfaces
         void CleanupNuGetPackages(IEnumerable<int> packageIds);
 
         Task SaveMetricsAsync(FileItem file, Metrics metrics = null, ProjectRuntimeMetrics runtimeMetrics = null);
+
+        Task DeleteDeploymentSettingsAsync(int pipelineId);
+
+        Task WriteDeploymentSettingsAsync(int pipelineId, DeploymentSettings settings);
     }
 }

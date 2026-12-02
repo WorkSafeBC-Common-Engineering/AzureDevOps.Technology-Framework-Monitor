@@ -44,6 +44,11 @@ namespace RepoScan.DataModels
             return ServiceProviderAccessor.GetRequiredService<IWritePipeline>();
         }
 
+        public static IWriteDeploymentSettings GetDeploymentSettingsWritter()
+        {
+            return ServiceProviderAccessor.GetRequiredService<IWriteDeploymentSettings>();
+        }
+
         public static IReadNuGet GetNuGetReader()
         {
             return ServiceProviderAccessor.GetRequiredService<IReadNuGet>();

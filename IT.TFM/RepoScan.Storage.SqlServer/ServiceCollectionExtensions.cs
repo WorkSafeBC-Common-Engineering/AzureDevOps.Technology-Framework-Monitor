@@ -17,6 +17,7 @@ namespace RepoScan.Storage.SqlServer
             services.AddTransient<IWritePipeline>(_ => new Pipeline());
             services.AddTransient<IReadNuGet>(_ => new NuGet());
             services.AddTransient<IWriteNuGet>(_ => new NuGet());
+            services.AddTransient<IWriteDeploymentSettings>(_ => new DeploymentSettings());
 
             return services;
         }

@@ -382,8 +382,12 @@ namespace AzureDevOpsScannerFramework
                 }
 
                 AddPropertyFields(file);
-                hasProperties = file.Properties.Count != 0 || file.References.Count != 0 || file.UrlReferences.Count != 0 || file.PackageReferences.Count != 0 || file.PipelineProperties.Count != 0;
-
+                hasProperties = file.Properties.Count != 0 
+                    || file.References.Count != 0 
+                    || file.UrlReferences.Count != 0 
+                    || file.PackageReferences.Count != 0 
+                    || file.PipelineProperties.Count != 0
+                    || file.DeploymentSettings.Environments.Count != 0;
             }
             catch (Exception ex)
             {

@@ -6,7 +6,7 @@ using System.Text;
 
 namespace ProjectData
 {
-    public class DeploymentEnvironments(string name, bool active, string environmentName, string pool, string vmImage)
+    public class DeploymentEnvironment(string name, bool active, string environmentName, string pool, string vmImage)
     {
         #region Public Properties
 
@@ -27,7 +27,7 @@ namespace ProjectData
 
     public class DeploymentSettings
     {
-        public List<DeploymentEnvironments> Environments = [];
+        public List<DeploymentEnvironment> Environments = [];
 
     }
 }

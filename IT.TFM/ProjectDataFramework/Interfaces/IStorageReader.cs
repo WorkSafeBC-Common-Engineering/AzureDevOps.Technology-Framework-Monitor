@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace ProjectData.Interfaces
 {
@@ -32,6 +33,10 @@ namespace ProjectData.Interfaces
         IEnumerable<Pipeline> FindPipelines(string projectId, string repositoryId, string portfolio, string product);
 
         IEnumerable<int> GetPipelineIdsForProject(string projectId);
+
+#pragma warning disable CS8632 // Possible null return value if pipeline is not found
+        Task<Pipeline?> GetPipelineByFileReferenceAsync(string repositoryId, string path);
+#pragma warning restore CS8632
 
         IEnumerable<NuGetFeed> GetNuGetFeeds();
 

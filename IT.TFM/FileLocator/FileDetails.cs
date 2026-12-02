@@ -226,6 +226,12 @@ namespace RepoScan.FileLocator
                         }
                     }
 
+                    if (fileInfo.FileType == FileItemType.YamlPipeline && fileInfo.DeploymentSettings.Environments.Count > 0)
+                    {
+                        var writer = StorageFactory.GetDeploymentSettingsWritter();
+                        await writer.WriteAsync(fileInfo);
+                    }
+
                     if (Parameters.Settings.ExtendedLogging)
                     {
                         Logger.LogInformation("Thread End: {ThreadId} >>> FileDetails - GetDetailsAsync(): Processing {FilePath}", Environment.CurrentManagedThreadId, fileItem.Path);

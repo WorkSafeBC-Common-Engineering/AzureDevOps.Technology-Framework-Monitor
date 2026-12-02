@@ -638,6 +638,64 @@ namespace ProjectScannerSaveToSqlServer
             _ = await context.SaveChangesAsync();
         }
 
+        async Task IStorageWriter.DeleteDeploymentSettingsAsync(int pipelineId)
+        {
+            var pipeline = await context.Pipelines.SingleOrDefaultAsync(p => p.Id == pipelineId);
+            if (pipeline == null || pipeline.PipelineDeploymentSettings.Count == 0)
+            {
+                return;
+            }
+
+            foreach (var environment in pipeline.PipelineDeploymentSettings)
+            {
+                foreach (var variable in environment.PipelineDeploymentVariables)
+                {
+                    context.Entry(variable).State = EntityState.Deleted;
+                }
+
+                context.Entry(environment).State = EntityState.Deleted;
+            }
+
+            _ = await context.SaveChangesAsync();
+        }
+
+        async Task IStorageWriter.WriteDeploymentSettingsAsync(int pipelineId, DeploymentSettings settings)
+        {
+            if (Parameters.Settings.ExtendedLogging)
+            {
+                Logger.LogInformation("WriteDeploymentSettingsAsync: PipelineId = {pipelineId}", pipelineId);
+            }
+
+            foreach (var environment in settings.Environments)
+            {
+                var setting = new PipelineDeploymentSetting
+                {
+                    PipelineId = pipelineId,
+                    Environment = environment.Name,
+                    Active = environment.Active,
+                    EnvironmentName = environment.EnvironmentName,
+                    Pool = environment.Pool,
+                    VmImage = environment.VmImage
+                };
+
+                foreach (var variable in environment.Variables)
+                {
+                    var item = new PipelineDeploymentVariable
+                    {
+                        DeploymentSettings = setting,
+                        Name = variable.Key,
+                        Value = variable.Value
+                    };
+
+                    setting.PipelineDeploymentVariables.Add(item);
+                }
+
+                await context.PipelineDeploymentSettings.AddAsync(setting);
+            }
+
+            _ = await context.SaveChangesAsync();
+        }
+
         #endregion
 
         #region Private Methods
