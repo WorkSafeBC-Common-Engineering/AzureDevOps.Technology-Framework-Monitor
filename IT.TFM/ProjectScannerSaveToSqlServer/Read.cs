@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Microsoft.EntityFrameworkCore;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
 
 namespace ProjectScannerSaveToSqlServer
 {
@@ -573,38 +574,53 @@ namespace ProjectScannerSaveToSqlServer
         }
 
 #pragma warning disable CS8632 // Possible case of returning a null pipeline if not found
-        async Task<Pipeline?> IStorageReader.GetPipelineByFileReferenceAsync(string repositoryId, string path)
+        async Task<Pipeline[]> IStorageReader.GetPipelinesByFileReferenceAsync(string repositoryId, string path)
 #pragma warning restore CS8632 // The annotation for nullable reference types should only be used in code within a '#nullable' annotations context.
         {
-            var file = await context.Files.SingleOrDefaultAsync(f => f.Repository.RepositoryId == repositoryId && f.Path.ToLower().Equals(path.ToLower()));
-            if (file == null)
+            var files = context.Files.Where(f => f.Repository.RepositoryId == repositoryId && f.Path.ToLower().Equals(path.ToLower()));
+            if (files == null)
             {
                 return null;
             }
 
-            var pipeline = await context.Pipelines.SingleOrDefaultAsync(p => p.FileId == file.Id);
-            if (pipeline == null)
+            DataModels.File file;
+            if (files.Count() > 1)
             {
-                return null;
+                Logger.LogDebug("GetPipelineByFileReferenceAsync: returning multiple files");
             }
 
-            return new Pipeline
+            file = await files.FirstAsync();
+            var pipelines = context.Pipelines.Where(p => p.FileId == file.Id);
+
+            var pipelineList = new List<Pipeline>();
+
+            foreach (var pipeline in pipelines)
             {
-                Id = pipeline.Id,
-                ProjectId = pipeline.Project.ProjectId,
-                RepositoryId = pipeline.Repository.RepositoryId,
-                Name = pipeline.Name,
-                Folder = pipeline.Folder,
-                Revision = pipeline.Revision,
-                Url = pipeline.Url,
-                Type = pipeline.Type,
-                PipelineType = pipeline.PipelineType,
-                Path = pipeline.Path,
-                YamlType = pipeline.YamlType,
-                BlueprintApplicationType = pipeline.BlueprintType?.Value ?? string.Empty,
-                Portfolio = pipeline.Portfolio,
-                Product = pipeline.Product,
-            };
+                if (pipeline == null)
+                {
+                    return null;
+                }
+
+                pipelineList.Add(new Pipeline
+                {
+                    Id = pipeline.Id,
+                    ProjectId = pipeline.Project.ProjectId,
+                    RepositoryId = pipeline.Repository.RepositoryId,
+                    Name = pipeline.Name,
+                    Folder = pipeline.Folder,
+                    Revision = pipeline.Revision,
+                    Url = pipeline.Url,
+                    Type = pipeline.Type,
+                    PipelineType = pipeline.PipelineType,
+                    Path = pipeline.Path,
+                    YamlType = pipeline.YamlType,
+                    BlueprintApplicationType = pipeline.BlueprintType?.Value ?? string.Empty,
+                    Portfolio = pipeline.Portfolio,
+                    Product = pipeline.Product,
+                });
+            }
+
+            return [.. pipelineList];
         }
 
         IEnumerable<EolVersion> IStorageReader.GetEolVersions()
