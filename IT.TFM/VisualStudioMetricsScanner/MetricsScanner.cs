@@ -22,7 +22,7 @@ namespace VisualStudioMetricsScanner
 
         private const string metricsFile = "metrics.xml";
 
-        private const string metricsExe = @"Metrics\Metrics.exe";
+        private static readonly string metricsExe = Path.Combine(AppContext.BaseDirectory, "Metrics", "Metrics.exe");
 
         private string metricsTargetFile = string.Empty;
 

@@ -32,17 +32,23 @@
     <ProjectReference Include="..\YamlFileParser\YamlFileParser.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.CodeAnalysis.Metrics" Version="5.6.0" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
-    <PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="11.0.0" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="11.0.0" />
-    <PackageReference Include="System.Configuration.ConfigurationManager" Version="11.0.0" />
+	<PackageReference Include="Microsoft.CodeAnalysis.Metrics" Version="5.6.0" GeneratePathProperty="true" />
+	<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
+	<PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="11.0.0" />
+	<PackageReference Include="Microsoft.Extensions.Logging.Console" Version="11.0.0" />
+	<PackageReference Include="System.Configuration.ConfigurationManager" Version="11.0.0" />
   </ItemGroup>
 
-	<Target Name="CopyMetricsExe" AfterTargets="Build">
-		<ItemGroup>
-			<MetricsExe Include="$(UserProfile)\.nuget\packages\microsoft.codeanalysis.metrics\**\Metrics\*.*" />
-		</ItemGroup>
-		<Copy SourceFiles="@(MetricsExe)" DestinationFolder="$(OutputPath)Metrics" SkipUnchangedFiles="true" />
-	</Target>
+  <ItemGroup>
+	<Content Include="$(PkgMicrosoft_CodeAnalysis_Metrics)\Metrics\**\*">
+	  <Link>Metrics\%(RecursiveDir)%(Filename)%(Extension)</Link>
+	  <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+	  <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+	</Content>
+  </ItemGroup>
+
+  <Target Name="ValidateMetricsTool" BeforeTargets="PrepareForBuild">
+	<Error Condition="!Exists('$(PkgMicrosoft_CodeAnalysis_Metrics)\Metrics\Metrics.exe')"
+		   Text="Microsoft.CodeAnalysis.Metrics executable not found in the restored package." />
+  </Target>
 </Project>
