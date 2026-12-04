@@ -573,9 +573,7 @@ namespace ProjectScannerSaveToSqlServer
             return pipelines.AsEnumerable();
         }
 
-#pragma warning disable CS8632 // Possible case of returning a null pipeline if not found
         async Task<Pipeline[]> IStorageReader.GetPipelinesByFileReferenceAsync(string repositoryId, string path)
-#pragma warning restore CS8632 // The annotation for nullable reference types should only be used in code within a '#nullable' annotations context.
         {
             var files = context.Files.Where(f => f.Repository.RepositoryId == repositoryId && f.Path.ToLower().Equals(path.ToLower()));
             if (files == null)

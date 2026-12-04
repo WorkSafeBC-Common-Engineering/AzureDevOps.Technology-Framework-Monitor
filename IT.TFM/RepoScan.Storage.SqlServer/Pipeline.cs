@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using ProjectData;
 using System;
+using System.Threading.Tasks;
 
 namespace RepoScan.Storage.SqlServer
 {
@@ -72,10 +73,10 @@ namespace RepoScan.Storage.SqlServer
             }
         }
 
-        void IWritePipeline.Delete(int id)
+        async Task IWritePipeline.DeleteAsync(int id)
         {
             using var writer = GetWriter();
-            writer.DeletePipeline(id);
+            await writer.DeletePipelineAsync(id);
         }
 
         #endregion

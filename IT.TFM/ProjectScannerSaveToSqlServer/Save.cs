@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System.Diagnostics;
 using System.Threading.Tasks;
+using System.Runtime.CompilerServices;
 
 namespace ProjectScannerSaveToSqlServer
 {
@@ -475,14 +476,16 @@ namespace ProjectScannerSaveToSqlServer
             _ = context.SaveChangesAsync().Result;
         }
 
-        void IStorageWriter.DeletePipeline(int pipelineId)
-        {
-            var pipeline = context.Pipelines.SingleOrDefault(p => p.PipelineId == pipelineId
+        async Task IStorageWriter.DeletePipelineAsync(int pipelineId)
+        {           
+            var pipeline = await context.Pipelines.SingleOrDefaultAsync(p => p.PipelineId == pipelineId
                                                                && p.Type != ProjData.Pipeline.pipelineTypeRelease);
             if (pipeline != null)
             {
+                await DeleteDeploymentRecordsAsync(pipeline);
+
                 context.Entry(pipeline).State = EntityState.Deleted;
-                _ = context.SaveChangesAsync().Result;
+                await context.SaveChangesAsync();
             }
         }
 
@@ -646,17 +649,7 @@ namespace ProjectScannerSaveToSqlServer
                 return;
             }
 
-            foreach (var environment in pipeline.PipelineDeploymentSettings)
-            {
-                foreach (var variable in environment.PipelineDeploymentVariables)
-                {
-                    context.Entry(variable).State = EntityState.Deleted;
-                }
-
-                context.Entry(environment).State = EntityState.Deleted;
-            }
-
-            _ = await context.SaveChangesAsync();
+            await DeleteDeploymentRecordsAsync(pipeline);
         }
 
         async Task IStorageWriter.WriteDeploymentSettingsAsync(int pipelineId, DeploymentSettings settings)
@@ -890,6 +883,21 @@ namespace ProjectScannerSaveToSqlServer
                     });
                 }
             }
+        }
+
+        private async Task DeleteDeploymentRecordsAsync(DataModels.Pipeline pipeline)
+        {
+            foreach (var environment in pipeline.PipelineDeploymentSettings)
+            {
+                foreach (var variable in environment.PipelineDeploymentVariables)
+                {
+                    context.Entry(variable).State = EntityState.Deleted;
+                }
+
+                context.Entry(environment).State = EntityState.Deleted;
+            }
+
+            _ = await context.SaveChangesAsync();
         }
 
         #endregion

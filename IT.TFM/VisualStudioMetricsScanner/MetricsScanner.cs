@@ -34,6 +34,8 @@ namespace VisualStudioMetricsScanner
 
         Dictionary<string, Metrics> IMetricsScanner.Get(FileItem file, string basePath)
         {
+            return [];
+
             Logger.LogInformation("Getting metrics for {FilePath}", file.Path);
             SetMetricsPath(basePath);
 
@@ -58,7 +60,7 @@ namespace VisualStudioMetricsScanner
             var startInfo = new ProcessStartInfo
             {
                 FileName = metricsExe,
-                Arguments = $"/q /s:{filePath} /o:{metricsTargetFile}"
+                Arguments = $"/s:{filePath} /o:{metricsTargetFile}"
             };
 
             var process = new Process

@@ -1,5 +1,7 @@
 ﻿using ProjectData;
 
+using System.Threading.Tasks;
+
 namespace RepoScan.DataModels
 {
     public interface IWritePipeline
@@ -12,6 +14,6 @@ namespace RepoScan.DataModels
 
         void AddProperties(ProjectData.FileItem file);
 
-        void Delete(int id);
+        Task DeleteAsync(int id);
     }
 }

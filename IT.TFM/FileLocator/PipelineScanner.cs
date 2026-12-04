@@ -58,7 +58,7 @@ namespace RepoScan.FileLocator
             // remove any pipelines that are not being returned from the Scanner, must have been deleted.
             foreach (var id in pipelineIds)
             {
-                pipelineWriter.Delete(id);
+                await pipelineWriter.DeleteAsync(id);
             }
         }
 

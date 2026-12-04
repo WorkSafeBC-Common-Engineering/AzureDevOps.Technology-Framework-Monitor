@@ -24,7 +24,7 @@ namespace ProjectData.Interfaces
 
         void DeleteFile(FileItem file, Guid repoId);
 
-        void DeletePipeline(int pipelineId);
+        Task DeletePipelineAsync(int pipelineId);
 
         int SaveNuGetPackage(NuGetPackage package);
 

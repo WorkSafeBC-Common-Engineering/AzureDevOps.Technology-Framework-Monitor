@@ -34,9 +34,7 @@ namespace ProjectData.Interfaces
 
         IEnumerable<int> GetPipelineIdsForProject(string projectId);
 
-#pragma warning disable CS8632 // Possible null return value if pipeline is not found
         Task<Pipeline[]> GetPipelinesByFileReferenceAsync(string repositoryId, string path);
-#pragma warning restore CS8632
 
         IEnumerable<NuGetFeed> GetNuGetFeeds();
 
