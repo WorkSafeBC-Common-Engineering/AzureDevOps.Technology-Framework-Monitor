@@ -82,7 +82,7 @@ namespace RepoScan.FileLocator
                 if (!projectList.Any(p => p == repoItem.ProjectId))
                 {
                     repoItem.ProjectIsDeleted = true;
-                    dbProjectId = repoWriter.Write(repoItem, dbProjectId, false);
+                    dbProjectId = await repoWriter.WriteAsync(repoItem, dbProjectId, false);
 
                     if (Parameters.Settings.ExtendedLogging)
                     {
@@ -133,7 +133,7 @@ namespace RepoScan.FileLocator
                 {
                     // flag repo as deleted.
                     repoItem.IsDeleted = true;
-                    dbProjectId = repoWriter.Write(repoItem, dbProjectId, false);
+                    dbProjectId = await repoWriter.WriteAsync(repoItem, dbProjectId, false);
 
                     Logger.LogInformation("File Scan GetFiles(): repository {RepositoryName} was deleted", repoItem.RepositoryName);
                     continue;
@@ -153,7 +153,7 @@ namespace RepoScan.FileLocator
 
                 var fileList = await scanner.Files(repoItem.ProjectId, repo);
 
-                Parallel.ForEach(fileList, options, (file) =>
+                await Parallel.ForEachAsync(fileList, options, async (file, cancellationToken) =>
                 {
                     Logger.LogInformation("File Scan GetFiles(): Getting File: Repository = {RepositoryName}, File Path = {FilePath}", repoItem.RepositoryName, file.Path);
 
@@ -174,11 +174,11 @@ namespace RepoScan.FileLocator
                         // the cost of creating a fresh DB connection every time.
                         IWriteFileItem writer = StorageFactory.GetFileItemWriter();
                         Logger.LogInformation("File Scan GetFiles(): sending file to writer - {FilePath}", file.Path);
-                        writer.Write(fileItem, false, true);
+                        await writer.WriteAsync(fileItem, false, true);
                     }
                 });
 
-                dbProjectId = repoWriter.Write(repoItem, dbProjectId, false);
+                dbProjectId = await repoWriter.WriteAsync(repoItem, dbProjectId, false);
             }
         }
 

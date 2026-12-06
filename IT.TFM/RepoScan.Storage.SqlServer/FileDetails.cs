@@ -3,6 +3,7 @@
 using RepoScan.DataModels;
 
 using DataStorage = Storage;
+using System.Threading.Tasks;
 
 namespace RepoScan.Storage.SqlServer
 {
@@ -18,7 +19,7 @@ namespace RepoScan.Storage.SqlServer
 
         #region IWriteFileDetails Implementation
 
-        void IWriteFileDetails.Write(DataModels.FileDetails item, bool forceDetails)
+        async Task IWriteFileDetails.WriteAsync(DataModels.FileDetails item, bool forceDetails)
         {
             using var writer = GetWriter();
             var fileItem = new ProjectData.FileItem(fileLogger)
@@ -55,10 +56,10 @@ namespace RepoScan.Storage.SqlServer
                 fileItem.AddUrlReference(url.Url, url.Path);
             }
 
-            writer.SaveFile(fileItem, item.Repository.RepositoryId, true, forceDetails);
+            await writer.SaveFileAsync(fileItem, item.Repository.RepositoryId, true, forceDetails);
         }
 
-        void IWriteFileDetails.Delete(DataModels.FileDetails item)
+        async Task IWriteFileDetails.DeleteAsync(DataModels.FileDetails item)
         {
             using var writer = GetWriter();
             var fileItem = new ProjectData.FileItem(fileLogger)
@@ -70,7 +71,7 @@ namespace RepoScan.Storage.SqlServer
                 CommitId = item.CommitId
             };
 
-            writer.DeleteFile(fileItem, item.Repository.RepositoryId);
+            await writer.DeleteFileAsync(fileItem, item.Repository.RepositoryId);
         }
 
         #endregion

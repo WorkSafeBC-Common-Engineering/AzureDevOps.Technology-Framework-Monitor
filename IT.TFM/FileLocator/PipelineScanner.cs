@@ -50,7 +50,7 @@ namespace RepoScan.FileLocator
                     pipeline.Path = $"/{pipeline.Path}";
                 }
 
-                pipelineWriter.Write(pipeline);
+                await pipelineWriter.WriteAsync(pipeline);
 
                 pipelineIds.Remove(pipeline.Id);
             }
@@ -92,9 +92,9 @@ namespace RepoScan.FileLocator
                     await EnsureYamlPipelinesAsync();
                 }
 
-                Parallel.ForEach(yamlFiles, options, (file) =>
+                await Parallel.ForEachAsync(yamlFiles, options, async (file, cancellationToken) =>
                 {
-                    LinkYamlPipeline(repoId, file.Path);
+                    await LinkYamlPipelineAsync(repoId, file.Path);
                 });
             }
         }
@@ -107,7 +107,7 @@ namespace RepoScan.FileLocator
             foreach (var pipeline in releases)
             {
                 var release = pipeline as Release;
-                pipelineWriter.WriteRelease(release);
+                await pipelineWriter.WriteReleaseAsync(release);
             }
         }
 
@@ -132,7 +132,7 @@ namespace RepoScan.FileLocator
             }
         }
 
-        private void LinkYamlPipeline(string repositoryId, string filePath)
+        private async Task LinkYamlPipelineAsync(string repositoryId, string filePath)
         {
             if (Parameters.Settings.ExtendedLogging)
             {
@@ -152,7 +152,7 @@ namespace RepoScan.FileLocator
                     Logger.LogInformation("Pipeline to File match: {Pipeline}", pipeline);
                 }
 
-                writer.LinkToFile(pipeline.PipelineId, pipeline.RepositoryId, filePath);
+                await writer.LinkToFileAsync(pipeline.PipelineId, pipeline.RepositoryId, filePath);
             }
         }
 

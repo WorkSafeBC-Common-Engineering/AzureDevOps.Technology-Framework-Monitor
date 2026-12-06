@@ -77,7 +77,7 @@ namespace RepoScan.FileLocator
                         };
 
                         // Write repo item to queue
-                        dbProjectId = writer.Write(repoItem, dbProjectId, repoOnly);
+                        dbProjectId = await writer.WriteAsync(repoItem, dbProjectId, repoOnly);
                         repoOnly = true;
                     }
 

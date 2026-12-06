@@ -1,7 +1,9 @@
-﻿namespace RepoScan.DataModels
+﻿using System.Threading.Tasks;
+
+namespace RepoScan.DataModels
 {
     public interface IWriteRepoList
     {
-        int Write(RepositoryItem item, int projectId, bool repoOnly);
+        Task<int> WriteAsync(RepositoryItem item, int projectId, bool repoOnly);
     }
 }

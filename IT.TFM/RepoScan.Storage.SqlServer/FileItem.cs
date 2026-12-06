@@ -128,7 +128,7 @@ namespace RepoScan.Storage.SqlServer
 
         #region IWriteFileItem Implementation
 
-        void IWriteFileItem.Write(DataModels.FileItem item, bool saveDetails, bool forceDetails)
+        async Task IWriteFileItem.WriteAsync(DataModels.FileItem item, bool saveDetails, bool forceDetails)
         {
             using var writer = GetWriter();
 
@@ -141,10 +141,10 @@ namespace RepoScan.Storage.SqlServer
                 CommitId = item.CommitId
             };
 
-            writer.SaveFile(fileItem, item.Repository.RepositoryId, saveDetails, forceDetails);
+            await writer.SaveFileAsync(fileItem, item.Repository.RepositoryId, saveDetails, forceDetails);
         }
 
-        void IWriteFileItem.Delete(DataModels.FileItem item)
+        async Task IWriteFileItem.DeleteAsync(DataModels.FileItem item)
         {
             using var writer = GetWriter();
 
@@ -153,7 +153,7 @@ namespace RepoScan.Storage.SqlServer
                 Id = item.Id,
             };
 
-            writer.DeleteFile(fileItem, item.Repository.RepositoryId);
+            await writer.DeleteFileAsync(fileItem, item.Repository.RepositoryId);
         }
 
         #endregion

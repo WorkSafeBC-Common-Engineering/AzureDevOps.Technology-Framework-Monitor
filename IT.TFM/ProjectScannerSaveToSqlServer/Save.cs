@@ -22,10 +22,10 @@ namespace ProjectScannerSaveToSqlServer
             Initialize(configuration);
         }
 
-        int IStorageWriter.SaveOrganization(ProjData.Organization organization)
+        async Task<int> IStorageWriter.SaveOrganizationAsync(ProjData.Organization organization)
         {
-            var org = context.Organizations
-                             .SingleOrDefault(o => o.ScannerType.Value.Equals(organization.Source.ToString())
+            var org = await context.Organizations
+                             .SingleOrDefaultAsync(o => o.ScannerType.Value.Equals(organization.Source.ToString())
                                                 && o.Uri.Equals(organization.Url));
 
             if (org == null)
@@ -33,8 +33,8 @@ namespace ProjectScannerSaveToSqlServer
                 org = new DataModels.Organization()
                 {
                     Uri = organization.Url,
-                    ScannerType = context.ScannerTypes
-                                         .Single(t => t.Value.Equals(organization.Source.ToString()))
+                    ScannerType = await context.ScannerTypes
+                                         .SingleAsync(t => t.Value.Equals(organization.Source.ToString()))
                 };
 
                 context.Organizations.Add(org);
@@ -42,7 +42,7 @@ namespace ProjectScannerSaveToSqlServer
 
             org.Name = organization.Name;
 
-            _ = context.SaveChangesAsync().Result;
+            await context.SaveChangesAsync();
 
             organizationId = org.Id;
             projectId = 0;
@@ -51,15 +51,15 @@ namespace ProjectScannerSaveToSqlServer
             return org.Id;
         }
 
-        int IStorageWriter.SaveProject(ProjData.Project project, int organizationId)
+        async Task<int> IStorageWriter.SaveProjectAsync(ProjData.Project project, int organizationId)
         {
             if (organizationId == 0)
             {
                 throw new InvalidOperationException("No Organization defined");
             }
 
-            var dbProject = context.Projects
-                                   .SingleOrDefault(p => p.OrganizationId == organizationId
+            var dbProject = await context.Projects
+                                   .SingleOrDefaultAsync(p => p.OrganizationId == organizationId
                                                       && p.ProjectId.Equals(project.Id.ToString()));
 
             if (dbProject == null)
@@ -83,22 +83,22 @@ namespace ProjectScannerSaveToSqlServer
             dbProject.Visibility = project.Visibility;
             dbProject.Deleted = project.Deleted;
 
-            _ = context.SaveChangesAsync().Result;
+            await context.SaveChangesAsync();
 
             projectId = dbProject.Id;
             repositoryId = 0;
             return dbProject.Id;
         }
 
-        int IStorageWriter.SaveRepository(ProjData.Repository repository, int projectId)
+        async Task<int> IStorageWriter.SaveRepositoryAsync(ProjData.Repository repository, int projectId)
         {
             if (projectId == 0)
             {
                 throw new InvalidOperationException("No Project defined");
             }
 
-            var dbRepo = context.Repositories
-                                .SingleOrDefault(r => r.ProjectId == projectId
+            var dbRepo = await context.Repositories
+                                .SingleOrDefaultAsync(r => r.ProjectId == projectId
                                                    && r.RepositoryId.Equals(repository.Id.ToString()));
 
             if (dbRepo == null)
@@ -154,13 +154,13 @@ namespace ProjectScannerSaveToSqlServer
                 }                    
             }
             
-            _ = context.SaveChangesAsync().Result;
+            await context.SaveChangesAsync();
 
             repositoryId = dbRepo.Id;
             return dbRepo.Id;
         }
 
-        void IStorageWriter.SaveFile(FileItem file, Guid repoId, bool saveDetails, bool forceDetails)
+        async Task IStorageWriter.SaveFileAsync(FileItem file, Guid repoId, bool saveDetails, bool forceDetails)
         {
             if (Parameters.Settings.ExtendedLogging)
             {
@@ -168,15 +168,15 @@ namespace ProjectScannerSaveToSqlServer
             }
 
             var id = repoId.ToString("D").ToLower();
-            var repo = context.Repositories
-                              .SingleOrDefaultAsync(r => !r.Deleted && r.RepositoryId == id)
-                              .Result;
+            var repo = await context.Repositories
+                              .SingleOrDefaultAsync(r => !r.Deleted && r.RepositoryId == id);
             int repositoryId = repo == null ? 0 : repo.Id;
 
             context.Database.SetCommandTimeout(3600);
-            var dbFile = context.Files
-                                .SingleOrDefault(f => f.RepositoryId == repositoryId
-                                                   && f.Path.Equals(file.Path));
+            var dbFile = await context.Files
+                                .Include(f => f.FileType)
+                                .SingleOrDefaultAsync(f => f.RepositoryId == repositoryId
+                                                        && f.Path.Equals(file.Path));
 
             if (dbFile != null && !forceDetails
                 && (    (dbFile.CommitId == null && (file.CommitId == null || !saveDetails))
@@ -216,14 +216,19 @@ namespace ProjectScannerSaveToSqlServer
                 }
             }
 
-            dbFile.FileType = context.FileTypes.SingleAsync(ft => ft.Value.Equals(file.FileType.ToString()))
-                                               .Result;
+            dbFile.FileType = await context.FileTypes.SingleAsync(ft => ft.Value.Equals(file.FileType.ToString()));
             dbFile.FileId = file.Id;
             dbFile.Url = file.Url;
             dbFile.CommitId = file.CommitId;
 
             if (saveDetails)
             {
+                if (context.Entry(dbFile).State != EntityState.Added)
+                {
+                    await context.Entry(dbFile).Collection(f => f.FileProperties).LoadAsync();
+                    await context.Entry(dbFile).Collection(f => f.FileReferences).LoadAsync();
+                }
+
                 SaveFileProperties(dbFile, file.Properties, PropertyTypeProperty);
                 SaveFileProperties(dbFile, file.FilteredItems, PropertyTypeFilteredItem);
 
@@ -232,33 +237,33 @@ namespace ProjectScannerSaveToSqlServer
                 SavePkgReferences(dbFile, file.PackageReferences);
             }
 
-            _ = context.SaveChangesAsync().Result;
+            await context.SaveChangesAsync();
         }
 
-        void IStorageWriter.SavePipeline(ProjData.Pipeline pipeline)
+        async Task IStorageWriter.SavePipelineAsync(ProjData.Pipeline pipeline)
         {
             if (Parameters.Settings.ExtendedLogging)
             {
                 Logger.LogInformation("SavePipeline: PipelineId = {PipelineId}, ProjectId = {ProjectId}, Repo ID = {RepositoryId}, Pipeline Name = {PipelineName}, Pipeline URL = {PipelineUrl}, Pipeline Path = {PipelinePath}", pipeline.Id, pipeline.ProjectId, pipeline.RepositoryId, pipeline.Name, pipeline.Url, pipeline.Path);
             }
 
-            var dbProject = context.Projects
-                                   .SingleOrDefault(p => p.ProjectId == pipeline.ProjectId);
+            var dbProject = await context.Projects
+                                   .SingleOrDefaultAsync(p => p.ProjectId == pipeline.ProjectId);
 
-            var dbRepo = context.Repositories
-                                .SingleOrDefault(r => !r.Deleted
+            var dbRepo = await context.Repositories
+                                .SingleOrDefaultAsync(r => !r.Deleted
                                                    && r.RepositoryId.Equals(pipeline.RepositoryId));
 
-            var dbPipeline = context.Pipelines
-                                    .SingleOrDefault(p => p.PipelineId == pipeline.Id && p.Type != ProjData.Pipeline.pipelineTypeRelease);
+            var dbPipeline = await context.Pipelines
+                                    .SingleOrDefaultAsync(p => p.PipelineId == pipeline.Id && p.Type != ProjData.Pipeline.pipelineTypeRelease);
 
-            var dbFile = dbRepo != null ? context.Files
-                                                 .SingleOrDefault(f => f.RepositoryId == dbRepo.Id
+            var dbFile = dbRepo != null ? await context.Files
+                                                 .SingleOrDefaultAsync(f => f.RepositoryId == dbRepo.Id
                                                                     && f.Path.Equals(pipeline.Path))
                                         : null;
 
-            var dbBluePrintType = context.PipelineTypes
-                                                .SingleOrDefault(b => b.Value.Equals(pipeline.BlueprintApplicationType));
+            var dbBluePrintType = await context.PipelineTypes
+                                                .SingleOrDefaultAsync(b => b.Value.Equals(pipeline.BlueprintApplicationType));
 
             if (dbPipeline == null)
             {
@@ -312,21 +317,21 @@ namespace ProjectScannerSaveToSqlServer
                 }
             }
 
-            _ = context.SaveChangesAsync().Result;
+            await context.SaveChangesAsync();
         }
 
-        void IStorageWriter.SaveRelease(Release release)
+        async Task IStorageWriter.SaveReleaseAsync(Release release)
         {
             if (Parameters.Settings.ExtendedLogging)
             {
                 Logger.LogInformation("SavePipeline: PipelineId = {PipelineId}, ProjectId = {ProjectId}, Pipeline Name = {PipelineName}, Pipeline URL = {PipelineUrl}, Pipeline Path = {PipelinePath}", release.Id, release.ProjectId, release.Name, release.Url, release.Folder);
             }
 
-            var dbProject = context.Projects
-                                   .SingleOrDefault(p => p.ProjectId == release.ProjectId);
+            var dbProject = await context.Projects
+                                   .SingleOrDefaultAsync(p => p.ProjectId == release.ProjectId);
 
-            var dbPipeline = context.Pipelines
-                                    .SingleOrDefault(p => p.ProjectId == dbProject.Id
+            var dbPipeline = await context.Pipelines
+                                    .SingleOrDefaultAsync(p => p.ProjectId == dbProject.Id
                                                        && p.PipelineId == release.Id
                                                        && p.Type == ProjData.Pipeline.pipelineTypeRelease);
 
@@ -368,7 +373,7 @@ namespace ProjectScannerSaveToSqlServer
 
             try
             {
-                _ = context.SaveChangesAsync().Result;
+                await context.SaveChangesAsync();
             }
             catch (Exception ex)
             {
@@ -379,7 +384,7 @@ namespace ProjectScannerSaveToSqlServer
             var currentArtifacts = context.ReleaseArtifacts.Where(a => a.PipelineId == dbPipeline.Id);
             foreach (var artifact in release.Artifacts)
             {
-                var dbArtifact = currentArtifacts.SingleOrDefault(a => a.SourceId.Equals(artifact.SourceId)
+                var dbArtifact = await currentArtifacts.SingleOrDefaultAsync(a => a.SourceId.Equals(artifact.SourceId)
                                                                     && a.Alias.Equals(artifact.Alias));
 
                 if (dbArtifact == null)
@@ -404,37 +409,39 @@ namespace ProjectScannerSaveToSqlServer
                 dbArtifact.IsRetained = artifact.IsRetained;
             }
 
-            _ = context.SaveChangesAsync().Result;
+            await context.SaveChangesAsync();
         }
 
-        void IStorageWriter.LinkPipelineToFile(int pipelineId, string repositoryId, string path)
+        async Task IStorageWriter.LinkPipelineToFileAsync(int pipelineId, string repositoryId, string path)
         {
-            var pipeline = context.Pipelines.SingleOrDefault(p => p.Id == pipelineId
+            var pipeline = await context.Pipelines.SingleOrDefaultAsync(p => p.Id == pipelineId
                                                                && p.Repository.RepositoryId == repositoryId
                                                                && p.Type != ProjData.Pipeline.pipelineTypeRelease);
             if (pipeline != null)
             {
-                var file = context.Files.SingleOrDefault(f => f.Repository.RepositoryId == repositoryId
+                var file = await context.Files.SingleOrDefaultAsync(f => f.Repository.RepositoryId == repositoryId
                                                            && f.Path.Equals(pipeline.Path));
                 
                 pipeline.FileId = file?.Id;
 
-                _ = context.SaveChangesAsync().Result;
+                await context.SaveChangesAsync();
             }
         }
 
-        void IStorageWriter.DeleteFile(FileItem file, Guid repoId)
+        async Task IStorageWriter.DeleteFileAsync(FileItem file, Guid repoId)
         {
             var id = repoId.ToString("D").ToLower();
-            var repo = context.Repositories
-                              .SingleOrDefaultAsync(r => r.RepositoryId == id)
-                              .Result;
+            var repo = await context.Repositories
+                              .SingleOrDefaultAsync(r => r.RepositoryId == id);
             int repositoryId = repo == null ? 0 : repo.Id;
 
             context.Database.SetCommandTimeout(3600);
-            var dbFile = context.Files
-                                .SingleOrDefault(f => f.RepositoryId == repositoryId
-                                                   && f.Path.Equals(file.Path));
+            var dbFile = await context.Files
+                                .Include(f => f.FileReferences)
+                                .Include(f => f.FileProperties)
+                                .Include(f => f.ProjectMetrics)
+                                .SingleOrDefaultAsync(f => f.RepositoryId == repositoryId
+                                                        && f.Path.Equals(file.Path));
             if (dbFile == null)
             {
                 return;
@@ -458,7 +465,7 @@ namespace ProjectScannerSaveToSqlServer
                 }
             }
 
-            var pipelines = context.Pipelines.Where(p => p.FileId == dbFile.Id);
+            var pipelines = await context.Pipelines.Where(p => p.FileId == dbFile.Id).ToListAsync();
             foreach(var pipeline in pipelines)
             {
                 Debug.WriteLine($"Deleting File {dbFile.Id}, pipeline = {pipeline.PipelineId}");
@@ -470,16 +477,19 @@ namespace ProjectScannerSaveToSqlServer
                 context.ProjectMetrics.Remove(dbFile.ProjectMetrics);
             }
 
-            _ = context.SaveChangesAsync().Result;
+            await context.SaveChangesAsync();
 
             context.Files.Remove(dbFile);
-            _ = context.SaveChangesAsync().Result;
+            await context.SaveChangesAsync();
         }
 
         async Task IStorageWriter.DeletePipelineAsync(int pipelineId)
         {           
-            var pipeline = await context.Pipelines.SingleOrDefaultAsync(p => p.PipelineId == pipelineId
-                                                               && p.Type != ProjData.Pipeline.pipelineTypeRelease);
+            var pipeline = await context.Pipelines
+                .Include(p => p.PipelineDeploymentSettings)
+                    .ThenInclude(s => s.PipelineDeploymentVariables)
+                .SingleOrDefaultAsync(p => p.PipelineId == pipelineId
+                                        && p.Type != ProjData.Pipeline.pipelineTypeRelease);
             if (pipeline != null)
             {
                 await DeleteDeploymentRecordsAsync(pipeline);
@@ -489,20 +499,20 @@ namespace ProjectScannerSaveToSqlServer
             }
         }
 
-        int IStorageWriter.SaveNuGetPackage(ProjData.NuGetPackage package)
+        async Task<int> IStorageWriter.SaveNuGetPackageAsync(ProjData.NuGetPackage package)
         {
-            var dbFeed = context.NuGetFeeds
-                                .SingleOrDefault(f => f.FeedUrl.Equals(package.Feed.FeedUrl)) ?? throw new Exception("Feed not found");
+            var dbFeed = await context.NuGetFeeds
+                                .SingleOrDefaultAsync(f => f.FeedUrl.Equals(package.Feed.FeedUrl)) ?? throw new Exception("Feed not found");
 
             var dbRepository = package.RepositoryId != null
-                ? context.Repositories
-                         .SingleOrDefault(r => r.RepositoryId == package.RepositoryId)
-                : context.Repositories
-                         .SingleOrDefault(r => r.Name == package.Repository
+                ? await context.Repositories
+                         .SingleOrDefaultAsync(r => r.RepositoryId == package.RepositoryId)
+                : await context.Repositories
+                         .SingleOrDefaultAsync(r => r.Name == package.Repository
                                             && r.Project.Name == package.Project);
 
-            var dbPackage = context.NuGetPackages
-                                   .SingleOrDefault(p => p.Name.Equals(package.Name));
+            var dbPackage = await context.NuGetPackages
+                                   .SingleOrDefaultAsync(p => p.Name.Equals(package.Name));
 
             if (dbPackage == null)
             {
@@ -523,12 +533,12 @@ namespace ProjectScannerSaveToSqlServer
             dbPackage.NuGetFeedId = dbFeed.Id;
             dbPackage.RepositoryId = dbRepository?.Id;
 
-            _ = context.SaveChangesAsync().Result;
+            await context.SaveChangesAsync();
 
             foreach (var target in package.Targets)
             {
-                var dbTarget = context.NuGetTargetFrameworks
-                                      .SingleOrDefault(t => t.Framework.Equals(target.Framework)
+                var dbTarget = await context.NuGetTargetFrameworks
+                                      .SingleOrDefaultAsync(t => t.Framework.Equals(target.Framework)
                                                          && t.NuGetPackageId == dbPackage.Id);
 
                 if (dbTarget == null)
@@ -545,9 +555,9 @@ namespace ProjectScannerSaveToSqlServer
                 dbTarget.Version = target.Version;
             }
 
-            var deletedTargets = context.NuGetTargetFrameworks
+            var deletedTargets = await context.NuGetTargetFrameworks
                                         .Where(t => t.NuGetPackageId == dbPackage.Id)
-                                        .AsEnumerable();
+                                        .ToListAsync();
 
             if (deletedTargets != null)
             {
@@ -560,16 +570,17 @@ namespace ProjectScannerSaveToSqlServer
                 }
             }
 
-            _ = context.SaveChangesAsync().Result;
+            await context.SaveChangesAsync();
 
             return dbPackage.Id;
         }
 
-        void IStorageWriter.CleanupNuGetPackages(IEnumerable<int> packageIds)
+        async Task IStorageWriter.CleanupNuGetPackagesAsync(IEnumerable<int> packageIds)
         {
-            var packages = context.NuGetPackages
+            var packages = await context.NuGetPackages
+                                 .Include(p => p.NuGetTargetFrameworks)
                                  .Where(p => !packageIds.Contains(p.Id))
-                                 .AsEnumerable();
+                                 .ToListAsync();
 
             foreach (var package in packages)
             {
@@ -580,7 +591,7 @@ namespace ProjectScannerSaveToSqlServer
 
                 context.NuGetPackages.Remove(package);
 
-                _ = context.SaveChangesAsync().Result;
+                await context.SaveChangesAsync();
             }
         }
 
@@ -592,12 +603,13 @@ namespace ProjectScannerSaveToSqlServer
                 return;
             }
 
-            var dbRepo = context.Repositories
-                    .SingleOrDefault(r => !r.Deleted && r.RepositoryId.Equals(file.RepositoryId.ToString("D")));
+            var dbRepo = await context.Repositories
+                    .SingleOrDefaultAsync(r => !r.Deleted && r.RepositoryId.Equals(file.RepositoryId.ToString("D")));
 
-            var dbFile = context.Files
-                                .SingleOrDefault(f => f.RepositoryId == dbRepo.Id
-                                                   && f.Path.Equals(file.Path));
+            var dbFile = await context.Files
+                                .Include(f => f.ProjectMetrics)
+                                .SingleOrDefaultAsync(f => f.RepositoryId == dbRepo.Id
+                                                        && f.Path.Equals(file.Path));
 
             if (dbFile == null)
             {
@@ -643,7 +655,10 @@ namespace ProjectScannerSaveToSqlServer
 
         async Task IStorageWriter.DeleteDeploymentSettingsAsync(int pipelineId)
         {
-            var pipeline = await context.Pipelines.SingleOrDefaultAsync(p => p.Id == pipelineId);
+            var pipeline = await context.Pipelines
+                .Include(p => p.PipelineDeploymentSettings)
+                    .ThenInclude(s => s.PipelineDeploymentVariables)
+                .SingleOrDefaultAsync(p => p.Id == pipelineId);
             if (pipeline == null || pipeline.PipelineDeploymentSettings.Count == 0)
             {
                 return;

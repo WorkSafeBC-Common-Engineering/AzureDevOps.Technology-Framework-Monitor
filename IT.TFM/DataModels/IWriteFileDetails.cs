@@ -1,9 +1,11 @@
-﻿namespace RepoScan.DataModels
+﻿using System.Threading.Tasks;
+
+namespace RepoScan.DataModels
 {
     public interface IWriteFileDetails
     {
-        void Write(FileDetails item, bool forceDetails);
+        Task WriteAsync(FileDetails item, bool forceDetails);
 
-        void Delete(FileDetails item);
+        Task DeleteAsync(FileDetails item);
     }
 }

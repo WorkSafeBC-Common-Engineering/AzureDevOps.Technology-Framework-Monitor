@@ -88,7 +88,7 @@ namespace RepoScan.Storage.SqlServer
 
         #region IWriteRepoList Implementation
 
-        int IWriteRepoList.Write(RepositoryItem item, int projectId, bool repoOnly)
+        async Task<int> IWriteRepoList.WriteAsync(RepositoryItem item, int projectId, bool repoOnly)
         {
             using var writer = GetWriter();
             int organizationId = 0;
@@ -96,7 +96,7 @@ namespace RepoScan.Storage.SqlServer
             if (!repoOnly)
             {
                 var organization = new Organization(item.Source, item.OrgName, item.OrgUrl);
-                organizationId = writer.SaveOrganization(organization);
+                organizationId = await writer.SaveOrganizationAsync(organization);
 
                 var project = new Project()
                 {
@@ -112,7 +112,7 @@ namespace RepoScan.Storage.SqlServer
                     Deleted = item.ProjectIsDeleted
                 };
 
-                projectId = writer.SaveProject(project, organizationId);
+                projectId = await writer.SaveProjectAsync(project, organizationId);
             }
 
             var repository = new Repository
@@ -131,7 +131,7 @@ namespace RepoScan.Storage.SqlServer
                 LastUpdatedOn = item.RepositoryLastUpdatedOn
             };
 
-            _ = writer.SaveRepository(repository, projectId);
+            await writer.SaveRepositoryAsync(repository, projectId);
 
             return projectId;
         }

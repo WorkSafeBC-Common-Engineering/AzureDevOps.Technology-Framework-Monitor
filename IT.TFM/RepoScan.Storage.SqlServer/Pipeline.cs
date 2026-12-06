@@ -14,24 +14,24 @@ namespace RepoScan.Storage.SqlServer
     {
         #region IWritePipeline Members
 
-        void IWritePipeline.Write(ProjectData.Pipeline pipeline)
+        async Task IWritePipeline.WriteAsync(ProjectData.Pipeline pipeline)
         {
             using var writer = GetWriter();
 
-            writer.SavePipeline(pipeline);
+            await writer.SavePipelineAsync(pipeline);
         }
 
-        void IWritePipeline.WriteRelease(Release release)
+        async Task IWritePipeline.WriteReleaseAsync(Release release)
         {
             using var writer = GetWriter();
 
-            writer.SaveRelease(release);
+            await writer.SaveReleaseAsync(release);
         }
 
-        void IWritePipeline.LinkToFile(int pipelineId, string repositoryId, string filePath)
+        async Task IWritePipeline.LinkToFileAsync(int pipelineId, string repositoryId, string filePath)
         {
             using var writer = GetWriter();
-            writer.LinkPipelineToFile(pipelineId, repositoryId, filePath);
+            await writer.LinkPipelineToFileAsync(pipelineId, repositoryId, filePath);
         }
 
         async Task IWritePipeline.AddPropertiesAsync(ProjectData.FileItem file)
@@ -69,7 +69,7 @@ namespace RepoScan.Storage.SqlServer
                     }
                 }
 
-                writer.SavePipeline(pipeline);
+                await writer.SavePipelineAsync(pipeline);
             }
         }
 

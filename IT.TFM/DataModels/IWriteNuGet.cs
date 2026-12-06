@@ -1,13 +1,14 @@
 ﻿using ProjectData;
 
 using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace RepoScan.DataModels
 {
     public interface IWriteNuGet
     {
-        int SavePackage(NuGetPackage package);
+        Task<int> SavePackageAsync(NuGetPackage package);
 
-        void Cleanup(IEnumerable<int> packageIds);
+        Task CleanupAsync(IEnumerable<int> packageIds);
     }
 }

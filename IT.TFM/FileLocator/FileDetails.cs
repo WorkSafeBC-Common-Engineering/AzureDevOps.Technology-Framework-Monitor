@@ -206,7 +206,7 @@ namespace RepoScan.FileLocator
                         };
 
                         IWriteFileDetails writer = StorageFactory.GetFileDetailsWriter();
-                        writer.Write(fileDetails, forceDetails);
+                        await writer.WriteAsync(fileDetails, forceDetails);
                     }
 
                     if (fileInfo.FileType != FileItemType.NoMatch)
@@ -282,7 +282,7 @@ namespace RepoScan.FileLocator
                         foreach (var pipeline in pipelines)
                         {
                             pipeline.Environments = environments;
-                            pipelineWriter.Write(pipeline);
+                            await pipelineWriter.WriteAsync(pipeline);
                         }
                     }
                 }
@@ -292,7 +292,7 @@ namespace RepoScan.FileLocator
                     IWriteFileDetails writer = StorageFactory.GetFileDetailsWriter();
                     foreach (var fileDetails in deleteList)
                     {
-                        writer.Delete(fileDetails);
+                        await writer.DeleteAsync(fileDetails);
                     }
                 }
 

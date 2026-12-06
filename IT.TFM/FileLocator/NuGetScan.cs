@@ -34,12 +34,12 @@ namespace RepoScan.FileLocator
                         await GetRepositoryFromFilePropertiesAsync(package);
                     }
 
-                    var id = writer.SavePackage(package);
+                    var id = await writer.SavePackageAsync(package);
                     updatedPackageIds.Add(id);
                 }
             }
 
-            writer.Cleanup(updatedPackageIds.AsEnumerable());
+            await writer.CleanupAsync(updatedPackageIds.AsEnumerable());
         }
 
         #endregion

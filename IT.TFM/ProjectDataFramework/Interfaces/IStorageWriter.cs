@@ -8,27 +8,27 @@ namespace ProjectData.Interfaces
     {
         void Initialize(string configuration);
 
-        int SaveOrganization(Organization organization);
+        Task<int> SaveOrganizationAsync(Organization organization);
 
-        int SaveProject(Project project, int organizationId);
+        Task<int> SaveProjectAsync(Project project, int organizationId);
 
-        int SaveRepository(Repository repository, int projectId);
+        Task<int> SaveRepositoryAsync(Repository repository, int projectId);
 
-        void SavePipeline(Pipeline pipeline);
+        Task SavePipelineAsync(Pipeline pipeline);
 
-        void SaveRelease(Release release);
+        Task SaveReleaseAsync(Release release);
 
-        void LinkPipelineToFile(int pipelineId, string repositoryId, string path);
+        Task LinkPipelineToFileAsync(int pipelineId, string repositoryId, string path);
 
-        void SaveFile(FileItem file, Guid repoId, bool saveDetails, bool forceDetails);
+        Task SaveFileAsync(FileItem file, Guid repoId, bool saveDetails, bool forceDetails);
 
-        void DeleteFile(FileItem file, Guid repoId);
+        Task DeleteFileAsync(FileItem file, Guid repoId);
 
         Task DeletePipelineAsync(int pipelineId);
 
-        int SaveNuGetPackage(NuGetPackage package);
+        Task<int> SaveNuGetPackageAsync(NuGetPackage package);
 
-        void CleanupNuGetPackages(IEnumerable<int> packageIds);
+        Task CleanupNuGetPackagesAsync(IEnumerable<int> packageIds);
 
         Task SaveMetricsAsync(FileItem file, Metrics metrics = null, ProjectRuntimeMetrics runtimeMetrics = null);
 

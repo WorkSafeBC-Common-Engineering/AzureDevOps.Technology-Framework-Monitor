@@ -23,16 +23,16 @@ namespace RepoScan.Storage.SqlServer
 
         #region IWriteNuGet Implementation
 
-        int IWriteNuGet.SavePackage(NuGetPackage package)
+        async Task<int> IWriteNuGet.SavePackageAsync(NuGetPackage package)
         {
             using var writer = DataStorage.StorageFactory.GetStorageWriter();
-            return writer.SaveNuGetPackage(package);
+            return await writer.SaveNuGetPackageAsync(package);
         }
 
-        void IWriteNuGet.Cleanup(IEnumerable<int> packageIds)
+        async Task IWriteNuGet.CleanupAsync(IEnumerable<int> packageIds)
         {
             using var writer = DataStorage.StorageFactory.GetStorageWriter();
-            writer.CleanupNuGetPackages(packageIds);
+            await writer.CleanupNuGetPackagesAsync(packageIds);
         }
 
         #endregion

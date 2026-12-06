@@ -6,11 +6,11 @@ namespace RepoScan.DataModels
 {
     public interface IWritePipeline
     {
-        void Write(Pipeline pipeline);
+        Task WriteAsync(Pipeline pipeline);
 
-        void WriteRelease(Release release);
+        Task WriteReleaseAsync(Release release);
 
-        void LinkToFile(int pipelineId, string repositoryId, string filePath);
+        Task LinkToFileAsync(int pipelineId, string repositoryId, string filePath);
 
         Task AddPropertiesAsync(ProjectData.FileItem file);
 
