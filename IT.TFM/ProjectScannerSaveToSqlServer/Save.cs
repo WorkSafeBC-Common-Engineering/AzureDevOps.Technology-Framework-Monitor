@@ -784,7 +784,7 @@ namespace ProjectScannerSaveToSqlServer
             }
         }
 
-        private void SaveUrlReferences(File dbFile, List<ProjData.UrlReference> references)
+        private void SaveUrlReferences(File dbFile, List<UrlReference> references)
         {
             var dbReferences = dbFile.FileReferences.Where(r => r.FileReferenceTypeId == RefTypeUrl).ToList();
             var deletedDbReferences = new List<FileReference>();
@@ -825,7 +825,7 @@ namespace ProjectScannerSaveToSqlServer
             }
         }
 
-        private void SavePkgReferences(File dbFile, IEnumerable<ProjData.PackageReference> references)
+        private void SavePkgReferences(File dbFile, IEnumerable<PackageReference> references)
         {
             var deletedDbReferences = new List<FileReference>();
             var dbReferences = dbFile.FileReferences.Where(r => r.FileReferenceTypeId == RefTypePkg).ToList();

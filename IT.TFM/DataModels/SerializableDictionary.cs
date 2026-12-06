@@ -84,7 +84,7 @@ namespace RepoScan.DataModels
 
         #region IXmlSerializable Members
 
-        void IXmlSerializable.WriteXml(System.Xml.XmlWriter writer)
+        void IXmlSerializable.WriteXml(XmlWriter writer)
         {
             //writer.WriteStartElement(DictionaryNodeName);
             foreach (KeyValuePair<TKey, TVal> kvp in this)
@@ -101,7 +101,7 @@ namespace RepoScan.DataModels
             //writer.WriteEndElement();
         }
 
-        void IXmlSerializable.ReadXml(System.Xml.XmlReader reader)
+        void IXmlSerializable.ReadXml(XmlReader reader)
         {
             if (reader.IsEmptyElement)
             {

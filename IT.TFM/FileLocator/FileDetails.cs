@@ -85,7 +85,8 @@ namespace RepoScan.FileLocator
 
                 var fileItems = reader.Read(repoItem.RepositoryId.ToString());                
                 var fileList = await scanner.Files(repoItem.ProjectId, 
-                                                   new ProjectData.Repository { Id = repoItem.RepositoryId,
+                                                   new Repository
+                                                   { Id = repoItem.RepositoryId,
                                                                                 DefaultBranch = repoItem.RepositoryDefaultBranch });
 
                 var pipelineFiles = new ConcurrentBag<ProjectData.FileItem>();

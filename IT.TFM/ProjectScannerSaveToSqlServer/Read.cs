@@ -14,9 +14,9 @@ namespace ProjectScannerSaveToSqlServer
 {
     public class Read : DbCore, IStorageReader
     {
-        private readonly Microsoft.Extensions.Logging.ILogger<FileItem> fileLogger;
+        private readonly ILogger<FileItem> fileLogger;
 
-        public Read(Microsoft.Extensions.Logging.ILogger<Read> logger, Microsoft.Extensions.Logging.ILogger<FileItem> fileLogger)
+        public Read(ILogger<Read> logger, ILogger<FileItem> fileLogger)
             : base(logger)
         {
             ArgumentNullException.ThrowIfNull(fileLogger);
