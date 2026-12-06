@@ -50,7 +50,7 @@ namespace TfmScanWithToken
 
             if (partThree)
             {
-                PipelineScan(provider.GetRequiredService<PipelineScanner>(), threadCount, repositoryId);
+                await PipelineScanAsync(provider.GetRequiredService<PipelineScanner>(), threadCount, repositoryId);
             }
 
             if (partFour)
@@ -92,11 +92,11 @@ namespace TfmScanWithToken
             Console.WriteLine($"File Scan complete at: {DateTime.Now:T}");
         }
 
-        private static void PipelineScan(PipelineScanner pipelineScanner, int threadCount, string repositoryId)
+        private static async Task PipelineScanAsync(PipelineScanner pipelineScanner, int threadCount, string repositoryId)
         {
             Console.WriteLine($"Starting Pipeline Scan at: {DateTime.Now:T}");
 
-            pipelineScanner.LinkPipelineToFile(threadCount, repositoryId);
+            await pipelineScanner.LinkPipelineToFileAsync(threadCount, repositoryId);
 
             Console.WriteLine($"Pipeline Scan complete at: {DateTime.Now:T}");
         }

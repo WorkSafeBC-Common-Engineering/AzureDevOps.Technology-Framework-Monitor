@@ -5,7 +5,7 @@ using RepoScan.DataModels;
 
 using DataStorage = Storage;
 using System.Collections.Generic;
-using System.Linq;
+using System.Threading.Tasks;
 
 namespace RepoScan.Storage.SqlServer
 {
@@ -13,12 +13,10 @@ namespace RepoScan.Storage.SqlServer
     {
         #region IReadNuGet Implementation
 
-        IEnumerable<NuGetFeed> IReadNuGet.ListFeeds()
+        async Task<IEnumerable<NuGetFeed>> IReadNuGet.ListFeedsAsync()
         {
             using var reader = GetReader();
-            var feeds = reader.GetNuGetFeeds().ToArray();
-
-            return feeds.AsEnumerable();
+            return await reader.GetNuGetFeedsAsync();
         }
 
         #endregion

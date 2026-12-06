@@ -4,6 +4,7 @@ using DataStorage = Storage;
 using System.Collections.Generic;
 using System.Linq;
 using ProjectData;
+using System.Threading.Tasks;
 
 namespace RepoScan.Storage.SqlServer
 {
@@ -19,10 +20,11 @@ namespace RepoScan.Storage.SqlServer
 
         #region IReadFileItem Implementation
 
-        IEnumerable<DataModels.FileItem> IReadFileItem.Read()
+        async Task<IEnumerable<DataModels.FileItem>> IReadFileItem.ReadAsync()
         {
             using var reader = GetReader();
-            foreach (var item in reader.GetFiles())
+            var fileItems = new List<DataModels.FileItem>();
+            foreach (var item in await reader.GetFilesAsync())
             {
                 var fileItem = new DataModels.FileItem
                 {
@@ -32,33 +34,35 @@ namespace RepoScan.Storage.SqlServer
                     Url = item.Url
                 };
 
-                yield return fileItem;
+                fileItems.Add(fileItem);
             }
+
+            return fileItems;
         }
 
-        IEnumerable<DataModels.FileItem> IReadFileItem.Read(string repoId)
+        async Task<IEnumerable<DataModels.FileItem>> IReadFileItem.ReadAsync(string repoId)
         {
             using var reader = GetReader();
 
-            var repoFiles = reader.GetFiles(repoId)
-                                  .ToArray();
-            
-            return repoFiles.Select(f => new DataModels.FileItem
+            var repoFiles = await reader.GetFilesAsync(repoId);
+
+            return [.. repoFiles.Select(f => new DataModels.FileItem
             {
                 Id = f.Id,
                 FileType = f.FileType,
                 Path = f.Path,
                 Url = f.Url,
                 CommitId = f.CommitId
-            });
+            })];
         }
 
-        IEnumerable<DataModels.FileItem> IReadFileItem.ReadDetails()
+        async Task<IEnumerable<DataModels.FileItem>> IReadFileItem.ReadDetailsAsync()
         {
             using var reader = GetReader();
-            foreach (var item in reader.GetFiles())
+            var fileItems = new List<DataModels.FileItem>();
+            foreach (var item in await reader.GetFilesAsync())
             {
-                var repo = reader.GetRepository(item.RepositoryId);
+                var repo = await reader.GetRepositoryAsync(item.RepositoryId);
                 if (repo == null)
                 {
                     continue;
@@ -77,31 +81,32 @@ namespace RepoScan.Storage.SqlServer
                     }
                 };
 
-                yield return fileItem;
+                fileItems.Add(fileItem);
             }
+
+            return fileItems;
         }
 
-        IEnumerable<DataModels.FileItem> IReadFileItem.YamlRead(string repoId)
+        async Task<IEnumerable<DataModels.FileItem>> IReadFileItem.YamlReadAsync(string repoId)
         {
             using var reader = GetReader();
 
-            var repoFiles = reader.GetYamlFiles(repoId)
-                                  .ToArray();
+            var repoFiles = await reader.GetYamlFilesAsync(repoId);
 
-            return repoFiles.Select(f => new DataModels.FileItem
+            return [.. repoFiles.Select(f => new DataModels.FileItem
             {
                 Id = f.Id,
                 FileType = f.FileType,
                 Path = f.Path,
                 Url = f.Url,
                 CommitId = f.CommitId
-            });
+            })];
         }
 
-        IEnumerable<DataModels.FileItem> IReadFileItem.ReadPropertiesForFileType(FileItemType fileType, string property, string value)
+        async Task<IEnumerable<DataModels.FileItem>> IReadFileItem.ReadPropertiesForFileTypeAsync(FileItemType fileType, string property, string value)
         {
-            var reader = GetReader();
-            var files = reader.GetFilesWithProperties(fileType, property, value);
+            using var reader = GetReader();
+            var files = await reader.GetFilesWithPropertiesAsync(fileType, property, value);
 
             var dataFiles = files.Select(f => new DataModels.FileItem
             {
@@ -114,9 +119,9 @@ namespace RepoScan.Storage.SqlServer
                     RepositoryId = f.RepositoryId
                 },                
                 CommitId = f.CommitId
-            });
+            }).ToArray();
 
-            return dataFiles;           
+            return dataFiles;
         }
 
         #endregion

@@ -1,19 +1,20 @@
 ﻿using ProjectData;
 
 using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace RepoScan.DataModels
 {
     public interface IReadFileItem
     {
-        IEnumerable<FileItem> Read();
+        Task<IEnumerable<FileItem>> ReadAsync();
 
-        IEnumerable<FileItem> Read(string repoId);
+        Task<IEnumerable<FileItem>> ReadAsync(string repoId);
 
-        IEnumerable<FileItem> YamlRead(string repoId);
+        Task<IEnumerable<FileItem>> YamlReadAsync(string repoId);
 
-        IEnumerable<FileItem> ReadDetails();
+        Task<IEnumerable<FileItem>> ReadDetailsAsync();
 
-        IEnumerable<FileItem> ReadPropertiesForFileType(FileItemType fileType, string property = null, string value = null);
+        Task<IEnumerable<FileItem>> ReadPropertiesForFileTypeAsync(FileItemType fileType, string property = null, string value = null);
     }
 }

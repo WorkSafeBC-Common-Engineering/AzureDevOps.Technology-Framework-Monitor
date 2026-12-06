@@ -21,7 +21,7 @@ namespace RepoScan.FileLocator
             var writer = StorageFactory.GetNuGetWriter();
 
             var updatedPackageIds = new List<int>();
-            var feeds = reader.ListFeeds();
+            var feeds = await reader.ListFeedsAsync();
             foreach (var feed in feeds)
             {
                 var packages = await scanner.GetPackagesAsync(feed);
@@ -31,7 +31,7 @@ namespace RepoScan.FileLocator
 
                     if (string.IsNullOrWhiteSpace(package.Repository))
                     {
-                        GetRepositoryFromFileProperties(package);
+                        await GetRepositoryFromFilePropertiesAsync(package);
                     }
 
                     var id = writer.SavePackage(package);
@@ -46,10 +46,10 @@ namespace RepoScan.FileLocator
 
         #region Private Methods
 
-        private static void GetRepositoryFromFileProperties(NuGetPackage package)
+        private static async Task GetRepositoryFromFilePropertiesAsync(NuGetPackage package)
         {
             var reader = StorageFactory.GetFileItemReader();
-            var items = reader.ReadPropertiesForFileType(FileItemType.Nuspec, "Id", package.Name);
+            var items = await reader.ReadPropertiesForFileTypeAsync(FileItemType.Nuspec, "Id", package.Name);
 
             if (!items.Any())
             {

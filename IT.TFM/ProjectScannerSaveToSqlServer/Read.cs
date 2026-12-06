@@ -42,15 +42,16 @@ namespace ProjectScannerSaveToSqlServer
             get { return true; }
         }
 
-        Organization IStorageReader.GetOrganization(string projectId, string repositoryId)
+        async Task<Organization> IStorageReader.GetOrganizationAsync(string projectId, string repositoryId)
         {
-            var dbOrganization = GetOrganization();
+            var dbOrganization = await GetOrganizationAsync();
 
             if (dbOrganization == null)
             {
                 return null;
             }
 
+            await context.Entry(dbOrganization).Reference(o => o.ScannerType).LoadAsync();
             ProjectSource source = Enum.Parse<ProjectSource>(dbOrganization.ScannerType.Value);
             organization = new Organization(source, dbOrganization.Name, dbOrganization.Uri);
 
@@ -58,6 +59,7 @@ namespace ProjectScannerSaveToSqlServer
 
             if (projectId == string.Empty)
             {
+                await context.Entry(dbOrganization).Collection(o => o.Projects).LoadAsync();
                 foreach (var dataProject in dbOrganization.Projects)
                 {
                     project = new Project
@@ -75,7 +77,7 @@ namespace ProjectScannerSaveToSqlServer
                         NoScan = dataProject.NoScan
                     };
 
-                    GetRepositoriesForProject(dataProject, project);
+                    await GetRepositoriesForProjectAsync(dataProject, project);
 
                     organization.AddProject(project);
                 }
@@ -83,7 +85,8 @@ namespace ProjectScannerSaveToSqlServer
 
             else
             {
-                var dbProject = _compiledProjectQueryByProjectId(context, projectId).Result;
+                var dbProject = await _compiledProjectQueryByProjectId(context, projectId)
+                    ?? throw new InvalidOperationException($"Project '{projectId}' was not found.");
 
                 project = new Project
                 {
@@ -102,10 +105,12 @@ namespace ProjectScannerSaveToSqlServer
 
                 if (repositoryId != string.Empty)
                 {
-                    var repository = _compiledRepositoryQueryByRepositoryId(context, repositoryId).Result;
+                    var repository = await _compiledRepositoryQueryByRepositoryId(context, repositoryId);
 
                     if (repository != null)
                     {
+                        await context.Entry(repository).Collection(r => r.Files).LoadAsync();
+                        await context.Entry(repository).Collection(r => r.Pipelines).LoadAsync();
                         var repo = new Repository
                         {
                             Id = new Guid(repository.RepositoryId),
@@ -129,7 +134,7 @@ namespace ProjectScannerSaveToSqlServer
 
                 else
                 {
-                    GetRepositoriesForProject(dbProject, project);
+                    await GetRepositoriesForProjectAsync(dbProject, project);
                 }
 
                 organization.AddProject(project);
@@ -143,13 +148,13 @@ namespace ProjectScannerSaveToSqlServer
             throw new NotImplementedException();
         }
 
-        Repository IStorageReader.GetRepository(Guid id)
+        async Task<Repository> IStorageReader.GetRepositoryAsync(Guid id)
         {
             Repository repository = null;
             var repoId = id.ToString("D");
 
             context.Database.SetCommandTimeout(3600);
-            var repo = _compiledRepositoryQueryByRepositoryIdNotDeleted(context, repoId).Result;
+            var repo = await _compiledRepositoryQueryByRepositoryIdNotDeleted(context, repoId);
 
             if (repo != null)
             {
@@ -175,22 +180,35 @@ namespace ProjectScannerSaveToSqlServer
             return repository;
         }
 
-        IEnumerable<string> IStorageReader.GetRepositoryIds()
+        async Task<IEnumerable<string>> IStorageReader.GetRepositoryIdsAsync()
         {
-            return [.. _compiledRepositoryIds(context).ToBlockingEnumerable()];
+            var ids = new List<string>();
+            await foreach (var id in _compiledRepositoryIds(context))
+            {
+                ids.Add(id);
+            }
+
+            return ids;
         }
 
-        IEnumerable<FileItem> IStorageReader.GetFiles()
+        async Task<IEnumerable<FileItem>> IStorageReader.GetFilesAsync()
         {
             context.Database.SetCommandTimeout(300);
-            foreach (var mainFile in _compiledFiles(context).ToBlockingEnumerable().ToArray())
+            var mainFiles = new List<DataModels.File>();
+            await foreach (var mainFile in _compiledFiles(context))
+            {
+                mainFiles.Add(mainFile);
+            }
+
+            var files = new List<FileItem>();
+            foreach (var mainFile in mainFiles)
             {
                 FileItem fileItem;
 
                 using (var localContext = GetConnection())
                 {
                     localContext.Database.SetCommandTimeout(300);
-                    var file = _compiledFilesById(localContext, mainFile.Id).Result;
+                    var file = await _compiledFilesById(localContext, mainFile.Id);
 
                     var fileType = Enum.Parse<FileItemType>(file.FileType.Value);
 
@@ -252,15 +270,21 @@ namespace ProjectScannerSaveToSqlServer
                     }
                 }
 
-                yield return fileItem;
+                files.Add(fileItem);
             }
+
+            return files;
         }
 
-        IEnumerable<FileItem> IStorageReader.GetFiles(string id)
+        async Task<IEnumerable<FileItem>> IStorageReader.GetFilesAsync(string id)
         {
             var files = new List<FileItem>();
             context.Database.SetCommandTimeout(3600);
-            var fileList = context.Files.Where(f => f.Repository.RepositoryId == id).ToArray();
+            var fileList = await context.Files
+                .Include(f => f.FileType)
+                .Include(f => f.Repository)
+                .Where(f => f.Repository.RepositoryId == id)
+                .ToArrayAsync();
 
             foreach (var mainFile in fileList)
             {
@@ -280,68 +304,59 @@ namespace ProjectScannerSaveToSqlServer
                 };
 
                 context.Database.SetCommandTimeout(3600);
-                var pkgRefs = _compiledFileReferencesByFileId(context, mainFile.Id, RefTypePkg).ToBlockingEnumerable()
-                                                                                   .Select(fr => new PackageReference
-                                                                                   {
-                                                                                       Id = fr.Name,
-                                                                                       PackageType = fr.PackageType,
-                                                                                       Version = fr.Version,
-                                                                                       VersionComparator = fr.VersionComparator,
-                                                                                       FrameworkVersion = fr.FrameworkVersion
-                                                                                   })
-                                                                                   .ToArray();
-                fileItem.PackageReferences.AddRange(pkgRefs);
-
-                context.Database.SetCommandTimeout(3600);
-                var refs = _compiledFileReferencesByFileId(context, mainFile.Id, RefTypeFile).ToBlockingEnumerable()
-                                                                                             .Select(fr => fr.Name)
-                                                                                             .ToArray();
-                fileItem.References.AddRange(refs);
-
-                context.Database.SetCommandTimeout(3600);
-                var urlRefs = _compiledFileReferencesByFileId(context, mainFile.Id, RefTypeUrl).ToBlockingEnumerable()
-                                                                                               .Select(fr => new UrlReference
-                                                                                               {
-                                                                                                   Url = fr.Name,
-                                                                                                   Path = fr.Path
-                                                                                               })
-                                                                                               .ToArray();
-                fileItem.UrlReferences.AddRange(urlRefs);
-
-                context.Database.SetCommandTimeout(3600);
-                var properties = _compiledFilePropertiesByFileId(context, mainFile.Id, PropertyTypeProperty).ToBlockingEnumerable()
-                                                                                                            .Select(fp => new { Key = fp.Name, fp.Value })
-                                                                                                            .ToArray();
-                foreach (var property in properties)
+                await foreach (var reference in _compiledFileReferencesByFileId(context, mainFile.Id, RefTypePkg))
                 {
-                    fileItem.Properties.Add(property.Key, property.Value);
+                    fileItem.PackageReferences.Add(new PackageReference
+                    {
+                        Id = reference.Name,
+                        PackageType = reference.PackageType,
+                        Version = reference.Version,
+                        VersionComparator = reference.VersionComparator,
+                        FrameworkVersion = reference.FrameworkVersion
+                    });
                 }
 
                 context.Database.SetCommandTimeout(3600);
-                var filterItems = _compiledFilePropertiesByFileId(context, mainFile.Id, PropertyTypeFilteredItem).ToBlockingEnumerable()
-                                                                                                                 .Select(fp => new { Key = fp.Name, fp.Value })
-                                                                                                                 .ToArray();
-                foreach (var filterItem in filterItems)
+                await foreach (var reference in _compiledFileReferencesByFileId(context, mainFile.Id, RefTypeFile))
                 {
-                    fileItem.FilteredItems.Add(filterItem.Key, filterItem.Value);
+                    fileItem.References.Add(reference.Name);
+                }
+
+                context.Database.SetCommandTimeout(3600);
+                await foreach (var reference in _compiledFileReferencesByFileId(context, mainFile.Id, RefTypeUrl))
+                {
+                    fileItem.UrlReferences.Add(new UrlReference
+                    {
+                        Url = reference.Name,
+                        Path = reference.Path
+                    });
+                }
+
+                context.Database.SetCommandTimeout(3600);
+                await foreach (var property in _compiledFilePropertiesByFileId(context, mainFile.Id, PropertyTypeProperty))
+                {
+                    fileItem.Properties.Add(property.Name, property.Value);
+                }
+
+                context.Database.SetCommandTimeout(3600);
+                await foreach (var filterItem in _compiledFilePropertiesByFileId(context, mainFile.Id, PropertyTypeFilteredItem))
+                {
+                    fileItem.FilteredItems.Add(filterItem.Name, filterItem.Value);
                 }
 
                 files.Add(fileItem);
-                //yield return fileItem;
             }
             return files.AsEnumerable();
         }
 
-        IEnumerable<FileItem> IStorageReader.GetYamlFiles(string id)
+        async Task<IEnumerable<FileItem>> IStorageReader.GetYamlFilesAsync(string id)
         {
             context.Database.SetCommandTimeout(3600);
-            var fileList = _compiledGetYamlFilesByRepositoryId(context, id).ToBlockingEnumerable().ToArray();
+            var files = new List<FileItem>();
 
-            foreach (var mainFile in fileList)
+            await foreach (var mainFile in _compiledGetYamlFilesByRepositoryId(context, id))
             {
-                FileItem fileItem;
-
-                fileItem = new FileItem(fileLogger)
+                var fileItem = new FileItem(fileLogger)
                 {
                     Id = mainFile.FileId,
                     FileType = FileItemType.YamlPipeline,
@@ -352,11 +367,13 @@ namespace ProjectScannerSaveToSqlServer
                     CommitId = mainFile.CommitId
                 };
 
-                yield return fileItem;
+                files.Add(fileItem);
             }
+
+            return files;
         }
 
-        IEnumerable<Pipeline> IStorageReader.GetPipelinesByType(string pipelineType)
+        async Task<IEnumerable<Pipeline>> IStorageReader.GetPipelinesByTypeAsync(string pipelineType)
         {
             if (pipelineType != Pipeline.pipelineTypeYaml && pipelineType != Pipeline.pipelineTypeClassic)
             {
@@ -366,11 +383,15 @@ namespace ProjectScannerSaveToSqlServer
             var pipelineList = new List<Pipeline>();
 
             context.Database.SetCommandTimeout(300);
-            var pipelines = _compiledGetPipelinesByType(context, pipelineType).ToBlockingEnumerable().ToArray();
+            var pipelines = new List<DataModels.Pipeline>();
+            await foreach (var dbPipeline in _compiledGetPipelinesByType(context, pipelineType))
+            {
+                pipelines.Add(dbPipeline);
+            }
 
             foreach (var dbPipeline in pipelines)
             {
-                var file = context.Files.SingleOrDefault(f => f.Id == dbPipeline.FileId);
+                var file = await context.Files.SingleOrDefaultAsync(f => f.Id == dbPipeline.FileId);
 
                 Pipeline pipeline = new()
                 {
@@ -399,9 +420,9 @@ namespace ProjectScannerSaveToSqlServer
             return pipelineList.AsEnumerable();
         }
 
-        IEnumerable<Pipeline> IStorageReader.GetPipelines(string repositoryId)
+        async Task<IEnumerable<Pipeline>> IStorageReader.GetPipelinesAsync(string repositoryId)
         {
-            var pipelines = context.Pipelines.Where(p => p.Repository.RepositoryId == repositoryId)
+            var pipelines = await context.Pipelines.Where(p => p.Repository.RepositoryId == repositoryId)
                                              .Select(p => new Pipeline
                                              {
                                                  Id = p.PipelineId,
@@ -425,21 +446,28 @@ namespace ProjectScannerSaveToSqlServer
                                                  LastRunStart = p.LastRunStart,
                                                  LastRunEnd = p.LastRunEnd,
                                                  LastRunUrl = p.LastRunUrl
-                                             });
+                                             }).ToArrayAsync();
 
             return pipelines;
         }
 
-        IEnumerable<Pipeline> IStorageReader.GetPipelines(string repositoryId, string filePath)
+        async Task<IEnumerable<Pipeline>> IStorageReader.GetPipelinesAsync(string repositoryId, string filePath)
         {
-            var repository = _compiledRepositoryQueryByRepositoryId(context, repositoryId).Result;
+            var repository = await context.Repositories.Include(r => r.Project)
+                .SingleOrDefaultAsync(r => !r.Deleted && r.RepositoryId == repositoryId)
+                ?? throw new InvalidOperationException($"Repository '{repositoryId}' was not found or is deleted.");
             var projectId = repository.Project.ProjectId;
 
-            var file = _compiledFileByRepositoryAndPath(context, repositoryId, filePath).Result;
+            var file = await _compiledFileByRepositoryAndPath(context, repositoryId, filePath)
+                ?? throw new InvalidOperationException($"File '{filePath}' was not found in repository '{repositoryId}'.");
 
-            var pipelines = _compiledGetPipelinesByRepositoryAndFile(context, repositoryId, file.Id).ToBlockingEnumerable().ToArray();
+            var pipelines = new List<DataModels.Pipeline>();
+            await foreach (var pipeline in _compiledGetPipelinesByRepositoryAndFile(context, repositoryId, file.Id))
+            {
+                pipelines.Add(pipeline);
+            }
 
-            return pipelines.Select(p => new Pipeline
+            return [.. pipelines.Select(p => new Pipeline
             {
                 Id = p.PipelineId,
                 ProjectId = projectId,
@@ -463,28 +491,40 @@ namespace ProjectScannerSaveToSqlServer
                 LastRunStart = p.LastRunStart,
                 LastRunEnd = p.LastRunEnd,
                 LastRunUrl = p.LastRunUrl
-            }).AsEnumerable();
+            })];
         }
 
-        IEnumerable<int> IStorageReader.GetPipelineIdsForProject(string projectId)
+        async Task<IEnumerable<int>> IStorageReader.GetPipelineIdsForProjectAsync(string projectId)
         {
-            var project = _compiledProjectQueryByProjectId(context, projectId).Result;
+            var project = await _compiledProjectQueryByProjectId(context, projectId)
+                ?? throw new InvalidOperationException($"Project '{projectId}' was not found.");
 
-            return [.. _compiledGetPipelineIdsByProject(context, project.Id).ToBlockingEnumerable()];
-        }
-
-        IEnumerable<NuGetFeed> IStorageReader.GetNuGetFeeds()
-        {
-            var feeds = _compiledGetNuGetFeeds(context).ToBlockingEnumerable();
-            return feeds.Select(f => new NuGetFeed
+            var pipelineIds = new List<int>();
+            await foreach (var pipelineId in _compiledGetPipelineIdsByProject(context, project.Id))
             {
-                Name = f.Name,
-                FeedUrl = f.FeedUrl,
-                ProjectId = f.Project?.ProjectId
-            }).AsEnumerable();
+                pipelineIds.Add(pipelineId);
+            }
+
+            return pipelineIds;
         }
 
-        IEnumerable<FileItem> IStorageReader.GetFilesWithProperties(FileItemType fileType, string propertyId, string propertyValue)
+        async Task<IEnumerable<NuGetFeed>> IStorageReader.GetNuGetFeedsAsync()
+        {
+            var feeds = new List<NuGetFeed>();
+            await foreach (var feed in _compiledGetNuGetFeeds(context))
+            {
+                feeds.Add(new NuGetFeed
+                {
+                    Name = feed.Name,
+                    FeedUrl = feed.FeedUrl,
+                    ProjectId = feed.Project?.ProjectId
+                });
+            }
+
+            return feeds;
+        }
+
+        async Task<IEnumerable<FileItem>> IStorageReader.GetFilesWithPropertiesAsync(FileItemType fileType, string propertyId, string propertyValue)
         {
             var properties = context.FileProperties
                                     .Where(p => p.File.FileType.Value == fileType.ToString());
@@ -499,19 +539,20 @@ namespace ProjectScannerSaveToSqlServer
                 }
             }
 
-            var files = properties.Select(p => p.File)
-                                  .Distinct()
-                                  .Select(f => new
-                                  {
-                                      f.FileId,
-                                      f.Path,
-                                      f.Url,
-                                      f.Id,
-                                      f.Repository.RepositoryId,
-                                      f.CommitId
-                                  })
-                                  .AsEnumerable()
-                                  .Select(f => new FileItem(fileLogger)
+            var fileData = await properties.Select(p => p.File)
+                                           .Distinct()
+                                           .Select(f => new
+                                           {
+                                               f.FileId,
+                                               f.Path,
+                                               f.Url,
+                                               f.Id,
+                                               f.Repository.RepositoryId,
+                                               f.CommitId
+                                           })
+                                           .ToArrayAsync();
+
+            var files = fileData.Select(f => new FileItem(fileLogger)
                                   {
                                       Id = f.FileId,
                                       FileType = fileType,
@@ -524,53 +565,6 @@ namespace ProjectScannerSaveToSqlServer
                                   .ToArray();
 
             return files.AsEnumerable();            
-        }
-
-        IEnumerable<Pipeline> FindPipelines(string projectId, string repositoryId, string portfolio, string product)
-        {
-            List<Pipeline> pipelines = [];
-
-            var project = _compiledProjectQueryByProjectId(context, projectId).Result;
-
-            var repository = _compiledRepositoryQueryByRepositoryId(context, repositoryId).Result;
-
-            var pipelinesData = context.Pipelines
-                                       .Where(p => p.ProjectId == project.Id
-                                                && p.RepositoryId == repository.Id
-                                                && p.Portfolio == portfolio
-                                                && p.Product == product);
-
-            if (!pipelinesData.Any())
-            {
-                return pipelines.AsEnumerable();
-            }
-
-            foreach (var item in pipelinesData)
-            {
-                var file = context.Files.SingleOrDefault(f => f.Id == item.FileId);
-
-                pipelines.Add(new Pipeline
-                {
-                    Id = item.PipelineId,
-                    ProjectId = projectId,
-                    RepositoryId = repositoryId,
-                    FileId = file.FileId,
-                    Name = item.Name,
-                    Folder = item.Folder,
-                    Revision = item.Revision,
-                    Url = item.Url,
-                    Type = item.Type,
-                    PipelineType = item.PipelineType,
-                    Path = item.Path,
-                    YamlType = item.YamlType,
-                    BlueprintApplicationType = item.BlueprintType?.Value ?? string.Empty,
-                    SuppressCD = item.SuppressCD,
-                    Portfolio = item.Portfolio,
-                    Product = item.Product  
-                });
-            }
-
-            return pipelines.AsEnumerable();
         }
 
         async Task<Pipeline[]> IStorageReader.GetPipelinesByFileReferenceAsync(string repositoryId, string path)
@@ -630,25 +624,39 @@ namespace ProjectScannerSaveToSqlServer
             return eolVersions.AsEnumerable();
         }
 
+        async Task<IEnumerable<EolVersion>> IStorageReader.GetEolVersionsAsync()
+        {
+            var versions = await context.EolVersions.AsNoTracking().ToArrayAsync();
+
+            return [.. versions.Select(v => new EolVersion { Version = v.Version, EolDate = v.EolDate })];
+        }
+
+        Task<IEnumerable<Pipeline>> IStorageReader.FindPipelinesAsync(string projectId, string repositoryId, string portfolio, string product)
+        {
+            return FindPipelinesAsync(projectId, repositoryId, portfolio, product);
+        }
+
         #endregion
 
         #region Private Methods and Properties
 
-        private DataModels.Organization GetOrganization()
+        private async Task<DataModels.Organization> GetOrganizationAsync()
         {
             context.Database.SetCommandTimeout(300);
 
-            var dbOrganization = _compiledOrganizationQuery(context, organizationId).Result;
+            var dbOrganization = await _compiledOrganizationQuery(context, organizationId);
 
             organizationId = dbOrganization == null ? 0 : dbOrganization.Id;
 
             return dbOrganization;
         }
 
-        private static void GetRepositoriesForProject(DataModels.Project dataProject, Project project)
+        private async Task GetRepositoriesForProjectAsync(DataModels.Project dataProject, Project project)
         {
+            await context.Entry(dataProject).Collection(p => p.Repositories).LoadAsync();
             foreach (var repo in dataProject.Repositories)
             {
+                await context.Entry(repo).Collection(r => r.Files).LoadAsync();
                 var repository = new Repository
                 {
                     Id = new Guid(repo.RepositoryId),
@@ -669,9 +677,51 @@ namespace ProjectScannerSaveToSqlServer
             }
         }
 
-        IEnumerable<Pipeline> IStorageReader.FindPipelines(string projectId, string repositoryId, string portfolio, string product)
+        private async Task<IEnumerable<Pipeline>> FindPipelinesAsync(string projectId, string repositoryId, string portfolio, string product)
         {
-            return FindPipelines(projectId, repositoryId, portfolio, product);
+            List<Pipeline> pipelines = [];
+
+            var project = await _compiledProjectQueryByProjectId(context, projectId)
+                ?? throw new InvalidOperationException($"Project '{projectId}' was not found.");
+
+            var repository = await _compiledRepositoryQueryByRepositoryId(context, repositoryId)
+                ?? throw new InvalidOperationException($"Repository '{repositoryId}' was not found or is deleted.");
+
+            var pipelinesData = await context.Pipelines
+                                             .Include(p => p.BlueprintType)
+                                             .Where(p => p.ProjectId == project.Id
+                                                      && p.RepositoryId == repository.Id
+                                                      && p.Portfolio == portfolio
+                                                      && p.Product == product)
+                                             .ToArrayAsync();
+
+            foreach (var item in pipelinesData)
+            {
+                var file = await context.Files.SingleOrDefaultAsync(f => f.Id == item.FileId)
+                    ?? throw new InvalidOperationException($"File for pipeline '{item.PipelineId}' was not found.");
+
+                pipelines.Add(new Pipeline
+                {
+                    Id = item.PipelineId,
+                    ProjectId = projectId,
+                    RepositoryId = repositoryId,
+                    FileId = file.FileId,
+                    Name = item.Name,
+                    Folder = item.Folder,
+                    Revision = item.Revision,
+                    Url = item.Url,
+                    Type = item.Type,
+                    PipelineType = item.PipelineType,
+                    Path = item.Path,
+                    YamlType = item.YamlType,
+                    BlueprintApplicationType = item.BlueprintType?.Value ?? string.Empty,
+                    SuppressCD = item.SuppressCD,
+                    Portfolio = item.Portfolio,
+                    Product = item.Product
+                });
+            }
+
+            return pipelines.AsEnumerable();
         }
 
         #endregion
@@ -729,15 +779,20 @@ namespace ProjectScannerSaveToSqlServer
 
         private static readonly Func<DbContext, string, IAsyncEnumerable<DataModels.File>> _compiledGetYamlFilesByRepositoryId
             = EF.CompileAsyncQuery((DbContext context, string repositoryId) => context.Files
+                                                                                      .Include(f => f.Repository)
                                                                                       .Where(f => f.Repository.RepositoryId == repositoryId
                                                                                                && f.FileTypeId == yamlFileType));
 
         private static readonly Func<DbContext, string, IAsyncEnumerable<DataModels.Pipeline>> _compiledGetPipelinesByType
             = EF.CompileAsyncQuery((DbContext context, string pipelineType) => context.Pipelines
+                                                                                      .Include(p => p.Project)
+                                                                                      .Include(p => p.Repository)
                                                                                       .Where(p => p.Type == pipelineType));
 
         private static readonly Func<DbContext, string, int, IAsyncEnumerable<DataModels.Pipeline>> _compiledGetPipelinesByRepositoryAndFile
             = EF.CompileAsyncQuery((DbContext context, string repositoryId, int fileId) => context.Pipelines
+                                                                                                       .Include(p => p.Repository)
+                                                                                                       .Include(p => p.BlueprintType)
                                                                                                        .Where(p => p.Repository.RepositoryId == repositoryId
                                                                                                                 && p.FileId == fileId
                                                                                                                 && p.Type != Pipeline.pipelineTypeRelease));
@@ -749,7 +804,7 @@ namespace ProjectScannerSaveToSqlServer
                                                                                    .Select(p => p.PipelineId));
 
         private static readonly Func<DbContext, IAsyncEnumerable<DataModels.NuGetFeed>> _compiledGetNuGetFeeds
-            = EF.CompileAsyncQuery((DbContext context) => context.NuGetFeeds);
+            = EF.CompileAsyncQuery((DbContext context) => context.NuGetFeeds.Include(f => f.Project));
 
         #endregion
     }

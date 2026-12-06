@@ -44,7 +44,7 @@ namespace RepoScan.FileLocator
             };
 
             IReadRepoList repoReader = StorageFactory.GetRepoListReader();
-            foreach (var repoItem in repoReader.Read(projectId, repositoryId))
+            foreach (var repoItem in await repoReader.ReadAsync(projectId, repositoryId))
             {
                 // Skip any repos that have been flagged as deleted or No Scan
                 if (repoItem.ProjectNoScan || repoItem.ProjectIsDeleted || repoItem.RepositoryNoScan || repoItem.IsDeleted)
@@ -83,7 +83,7 @@ namespace RepoScan.FileLocator
                     continue;
                 }
 
-                var fileItems = reader.Read(repoItem.RepositoryId.ToString());                
+                var fileItems = await reader.ReadAsync(repoItem.RepositoryId.ToString());
                 var fileList = await scanner.Files(repoItem.ProjectId, 
                                                    new Repository
                                                    { Id = repoItem.RepositoryId,
@@ -94,7 +94,7 @@ namespace RepoScan.FileLocator
 
                 var deleteList = new ConcurrentBag<DataModels.FileDetails>();
 
-                Parallel.ForEach(fileItems, options, async (fileItem) =>
+                await Parallel.ForEachAsync(fileItems, options, async (fileItem, cancellationToken) =>
                 {
                     if (Parameters.Settings.ExtendedLogging)
                     {
@@ -185,7 +185,7 @@ namespace RepoScan.FileLocator
                             else
                             {
                                 var pipelineWriter = StorageFactory.GetPipelineWriter();
-                                pipelineWriter.AddProperties(fileData);
+                                await pipelineWriter.AddPropertiesAsync(fileData);
                                 pipelineFiles.Add(fileData);
                             }
                         }
@@ -272,7 +272,7 @@ namespace RepoScan.FileLocator
                             continue;
                         }
 
-                        var pipelines = pipelineReader.FindPipelines(pipelineFile);
+                        var pipelines = await pipelineReader.FindPipelinesAsync(pipelineFile);
                         if (!pipelines.Any())
                         {
                             continue;

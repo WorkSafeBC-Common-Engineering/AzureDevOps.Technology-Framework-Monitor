@@ -1,11 +1,12 @@
 ﻿using ProjectData;
 
 using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace RepoScan.DataModels
 {
     public interface IReadNuGet
     {
-        IEnumerable<NuGetFeed> ListFeeds();
+        Task<IEnumerable<NuGetFeed>> ListFeedsAsync();
     }
 }

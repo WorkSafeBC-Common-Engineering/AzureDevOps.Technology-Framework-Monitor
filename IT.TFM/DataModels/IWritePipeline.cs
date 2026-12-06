@@ -12,7 +12,7 @@ namespace RepoScan.DataModels
 
         void LinkToFile(int pipelineId, string repositoryId, string filePath);
 
-        void AddProperties(ProjectData.FileItem file);
+        Task AddPropertiesAsync(ProjectData.FileItem file);
 
         Task DeleteAsync(int id);
     }

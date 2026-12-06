@@ -10,36 +10,38 @@ namespace ProjectData.Interfaces
 
         bool IsDatabase { get; }
 
-        Organization GetOrganization(string projectId, string repositoryId);
+        Task<Organization> GetOrganizationAsync(string projectId, string repositoryId);
 
         Repository GetRepository();
 
-        Repository GetRepository(Guid id);
+        Task<Repository> GetRepositoryAsync(Guid id);
 
-        IEnumerable<string> GetRepositoryIds();
+        Task<IEnumerable<string>> GetRepositoryIdsAsync();
 
-        IEnumerable<FileItem> GetFiles();
+        Task<IEnumerable<FileItem>> GetFilesAsync();
 
-        IEnumerable<FileItem> GetFiles(string id);
+        Task<IEnumerable<FileItem>> GetFilesAsync(string id);
 
-        IEnumerable<FileItem> GetYamlFiles(string id);
+        Task<IEnumerable<FileItem>> GetYamlFilesAsync(string id);
 
-        IEnumerable<Pipeline> GetPipelines(string repositoryId);
+        Task<IEnumerable<Pipeline>> GetPipelinesAsync(string repositoryId);
 
-        IEnumerable<Pipeline> GetPipelines(string repositoryId, string filePath);
+        Task<IEnumerable<Pipeline>> GetPipelinesAsync(string repositoryId, string filePath);
 
-        IEnumerable<Pipeline> GetPipelinesByType(string pipelineType);
+        Task<IEnumerable<Pipeline>> GetPipelinesByTypeAsync(string pipelineType);
 
-        IEnumerable<Pipeline> FindPipelines(string projectId, string repositoryId, string portfolio, string product);
+        Task<IEnumerable<Pipeline>> FindPipelinesAsync(string projectId, string repositoryId, string portfolio, string product);
 
-        IEnumerable<int> GetPipelineIdsForProject(string projectId);
+        Task<IEnumerable<int>> GetPipelineIdsForProjectAsync(string projectId);
 
         Task<Pipeline[]> GetPipelinesByFileReferenceAsync(string repositoryId, string path);
 
-        IEnumerable<NuGetFeed> GetNuGetFeeds();
+        Task<IEnumerable<NuGetFeed>> GetNuGetFeedsAsync();
 
-        IEnumerable<FileItem> GetFilesWithProperties(FileItemType fileType, string propertyId, string propertyValue);
+        Task<IEnumerable<FileItem>> GetFilesWithPropertiesAsync(FileItemType fileType, string propertyId, string propertyValue);
 
         IEnumerable<EolVersion> GetEolVersions();
+
+        Task<IEnumerable<EolVersion>> GetEolVersionsAsync();
     }
 }

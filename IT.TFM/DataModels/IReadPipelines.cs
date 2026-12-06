@@ -1,18 +1,19 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace RepoScan.DataModels
 {
     public interface IReadPipelines
     {
-        IEnumerable<YamlPipeline> ReadYamlPipelines();
+        Task<IEnumerable<YamlPipeline>> ReadYamlPipelinesAsync();
 
-        IEnumerable<int> GetPipelineIds(string projectId);
+        Task<IEnumerable<int>> GetPipelineIdsAsync(string projectId);
 
-        IEnumerable<ProjectData.Pipeline> FindPipelines(ProjectData.FileItem file);
+        Task<IEnumerable<ProjectData.Pipeline>> FindPipelinesAsync(ProjectData.FileItem file);
 
-        IEnumerable<ProjectData.Pipeline> FindPipelines(Guid projectId, Guid repositoryId, string portfolio, string product);
+        Task<IEnumerable<ProjectData.Pipeline>> FindPipelinesAsync(Guid projectId, Guid repositoryId, string portfolio, string product);
 
-        IEnumerable<ProjectData.Pipeline> GetPipelines(string repositoryId);
+        Task<IEnumerable<ProjectData.Pipeline>> GetPipelinesAsync(string repositoryId);
     }
 }

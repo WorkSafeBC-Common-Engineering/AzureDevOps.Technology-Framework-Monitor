@@ -22,7 +22,7 @@ namespace RepoScan.FileLocator
         private readonly ILogger<PipelineScanner> Logger;
 
         private IEnumerable<YamlPipeline> yamlPipelines = null;
-        private readonly Lock pipelineReaderLock = new();
+        private readonly SemaphoreSlim pipelineReaderLock = new(1, 1);
 
         public PipelineScanner(ILogger<PipelineScanner> logger)
         {
@@ -37,7 +37,7 @@ namespace RepoScan.FileLocator
         public static async Task ScanAsync(IScanner scanner, Guid projectId, string repositoryId)
         {
             var pipelineReader = StorageFactory.GetPipelineReader();
-            var pipelineIds = new List<int>(pipelineReader.GetPipelineIds(projectId.ToString()));
+            var pipelineIds = new List<int>(await pipelineReader.GetPipelineIdsAsync(projectId.ToString()));
 
             var pipelines = await scanner.Pipelines(projectId, repositoryId);
             var pipelineWriter = StorageFactory.GetPipelineWriter();
@@ -62,7 +62,7 @@ namespace RepoScan.FileLocator
             }
         }
 
-        public void LinkPipelineToFile(int totalThreads, string repositoryId)
+        public async Task LinkPipelineToFileAsync(int totalThreads, string repositoryId)
         {
             Settings.Initialize();
 
@@ -77,7 +77,7 @@ namespace RepoScan.FileLocator
             var repoIds = new List<string>();
             if (string.IsNullOrEmpty(repositoryId))
             {
-                repoIds.AddRange(repoReader.GetRepositoryIds());
+                repoIds.AddRange(await repoReader.GetRepositoryIdsAsync());
             }
             else
             {
@@ -86,7 +86,11 @@ namespace RepoScan.FileLocator
 
             foreach (var repoId in repoIds)
             {
-                var yamlFiles = fileReader.YamlRead(repoId).ToArray();
+                var yamlFiles = (await fileReader.YamlReadAsync(repoId)).ToArray();
+                if (yamlFiles.Length > 0)
+                {
+                    await EnsureYamlPipelinesAsync();
+                }
 
                 Parallel.ForEach(yamlFiles, options, (file) =>
                 {
@@ -111,17 +115,25 @@ namespace RepoScan.FileLocator
 
         #region Private Methods
 
-        private void LinkYamlPipeline(string repositoryId, string filePath)
+        private async Task EnsureYamlPipelinesAsync()
         {
-            lock (pipelineReaderLock)
+            await pipelineReaderLock.WaitAsync();
+            try
             {
                 if (yamlPipelines == null)
                 {
                     IReadPipelines reader = StorageFactory.GetPipelineReader();
-                    yamlPipelines = reader.ReadYamlPipelines();
+                    yamlPipelines = await reader.ReadYamlPipelinesAsync();
                 }
             }
+            finally
+            {
+                pipelineReaderLock.Release();
+            }
+        }
 
+        private void LinkYamlPipeline(string repositoryId, string filePath)
+        {
             if (Parameters.Settings.ExtendedLogging)
             {
                 Logger.LogInformation("Link Yaml Pipeline: Repository ID: {RepositoryId}, Path: {FilePath}", repositoryId, filePath);

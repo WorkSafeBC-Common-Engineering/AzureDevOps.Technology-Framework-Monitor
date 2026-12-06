@@ -63,7 +63,7 @@ namespace RuntimeMetricsScanner
         {
             var reader = StorageFactory.GetPipelineReader();
 
-            var pipelines = reader.GetPipelines(repositoryId);
+            var pipelines = await reader.GetPipelinesAsync(repositoryId);
             foreach (var pipeline in pipelines)
             {
                 if (pipeline.RunId == null)

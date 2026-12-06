@@ -47,7 +47,7 @@ namespace RepoScan.FileLocator
             IEnumerable<Repository> repoList = null;
             var dbProjectId = 0;
 
-            foreach (var repoItem in reader.Read(projectId, repositoryId))
+            foreach (var repoItem in await reader.ReadAsync(projectId, repositoryId))
             {
                 // Skip any repos that have been flagged as deleted or No Scan
                 if (repoItem.ProjectNoScan || repoItem.ProjectIsDeleted || repoItem.RepositoryNoScan || repoItem.IsDeleted)

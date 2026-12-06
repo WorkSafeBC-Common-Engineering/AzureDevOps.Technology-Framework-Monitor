@@ -34,12 +34,12 @@ namespace RepoScan.Storage.SqlServer
             writer.LinkPipelineToFile(pipelineId, repositoryId, filePath);
         }
 
-        void IWritePipeline.AddProperties(ProjectData.FileItem file)
+        async Task IWritePipeline.AddPropertiesAsync(ProjectData.FileItem file)
         {
             using var reader = GetReader();
             using var writer = GetWriter();
 
-            var pipelines = reader.GetPipelines(file.RepositoryId.ToString("D"), file.Path);
+            var pipelines = await reader.GetPipelinesAsync(file.RepositoryId.ToString("D"), file.Path);
             foreach (var pipeline in pipelines)
             {
                 foreach (var key in file.PipelineProperties.Keys)
@@ -83,10 +83,10 @@ namespace RepoScan.Storage.SqlServer
 
         #region IReadPipelines Implementation
 
-        IEnumerable<YamlPipeline> IReadPipelines.ReadYamlPipelines()
+        async Task<IEnumerable<YamlPipeline>> IReadPipelines.ReadYamlPipelinesAsync()
         {
             using var reader = GetReader();
-            var pipelines = reader.GetPipelinesByType(ProjectData.Pipeline.pipelineTypeYaml);
+            var pipelines = await reader.GetPipelinesByTypeAsync(ProjectData.Pipeline.pipelineTypeYaml);
             return pipelines.Select(p => new YamlPipeline
                                    {
                                        PipelineId = p.Id,
@@ -99,35 +99,32 @@ namespace RepoScan.Storage.SqlServer
                             .AsEnumerable();
         }
 
-        IEnumerable<int> IReadPipelines.GetPipelineIds(string projectId)
+        async Task<IEnumerable<int>> IReadPipelines.GetPipelineIdsAsync(string projectId)
         {
             using var reader = GetReader();
-            return [.. reader.GetPipelineIdsForProject(projectId)];
+            return await reader.GetPipelineIdsForProjectAsync(projectId);
         }
 
-        IEnumerable<ProjectData.Pipeline> IReadPipelines.FindPipelines(ProjectData.FileItem file)
+        async Task<IEnumerable<ProjectData.Pipeline>> IReadPipelines.FindPipelinesAsync(ProjectData.FileItem file)
         {
             using var reader = GetReader();
-            var pipelines = reader.GetPipelines(file.RepositoryId.ToString("D"), file.Path);
-            return pipelines.ToArray().AsEnumerable();
+            return await reader.GetPipelinesAsync(file.RepositoryId.ToString("D"), file.Path);
         }
 
-        IEnumerable<ProjectData.Pipeline> IReadPipelines.GetPipelines(string repositoryId)
+        async Task<IEnumerable<ProjectData.Pipeline>> IReadPipelines.GetPipelinesAsync(string repositoryId)
         {
             using var reader = GetReader();
-            var pipelines = reader.GetPipelines(repositoryId);
-            return pipelines.ToArray().AsEnumerable();
+            return await reader.GetPipelinesAsync(repositoryId);
         }
 
-        IEnumerable<ProjectData.Pipeline> IReadPipelines.FindPipelines(Guid projectId, Guid repositoryId, string portfolio, string product)
+        async Task<IEnumerable<ProjectData.Pipeline>> IReadPipelines.FindPipelinesAsync(Guid projectId, Guid repositoryId, string portfolio, string product)
         {
             using var reader = GetReader();
 
             var project = projectId.ToString("D");
             var repository = repositoryId.ToString("D");
 
-            var pipelines = reader.FindPipelines(project, repository, portfolio, product);
-            return pipelines;
+            return await reader.FindPipelinesAsync(project, repository, portfolio, product);
         }
 
         #endregion

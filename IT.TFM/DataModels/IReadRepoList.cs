@@ -1,11 +1,12 @@
 ﻿using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace RepoScan.DataModels
 {
     public interface IReadRepoList
     {
-        IEnumerable<RepositoryItem> Read(string projectId, string repositoryId);
+        Task<IEnumerable<RepositoryItem>> ReadAsync(string projectId, string repositoryId);
 
-        IEnumerable<string> GetRepositoryIds();
+        Task<IEnumerable<string>> GetRepositoryIdsAsync();
     }
 }

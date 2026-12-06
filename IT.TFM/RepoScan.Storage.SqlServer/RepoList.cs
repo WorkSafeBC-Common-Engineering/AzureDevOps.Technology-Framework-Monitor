@@ -4,6 +4,7 @@ using DataStorage = Storage;
 using System.Collections.Generic;
 using System.Linq;
 using ProjectData;
+using System.Threading.Tasks;
 
 namespace RepoScan.Storage.SqlServer
 {
@@ -11,12 +12,12 @@ namespace RepoScan.Storage.SqlServer
     {
         #region IReadRepoList Implementation
 
-        IEnumerable<RepositoryItem> IReadRepoList.Read(string projectId, string repositoryId)
+        async Task<IEnumerable<RepositoryItem>> IReadRepoList.ReadAsync(string projectId, string repositoryId)
         {
             var list = new List<RepositoryItem>();
 
             using var reader = GetReader();
-            var org = reader.GetOrganization(projectId, repositoryId);
+            var org = await reader.GetOrganizationAsync(projectId, repositoryId);
 
             if (org == null)
             {
@@ -71,16 +72,16 @@ namespace RepoScan.Storage.SqlServer
                     }
                 }
 
-                org = reader.GetOrganization(projectId, repositoryId);
+                org = await reader.GetOrganizationAsync(projectId, repositoryId);
             }
 
             return list.AsEnumerable();
         }
 
-        IEnumerable<string> IReadRepoList.GetRepositoryIds()
+        async Task<IEnumerable<string>> IReadRepoList.GetRepositoryIdsAsync()
         {
             using var reader = GetReader();
-            return reader.GetRepositoryIds();
+            return await reader.GetRepositoryIdsAsync();
         }
 
         #endregion
