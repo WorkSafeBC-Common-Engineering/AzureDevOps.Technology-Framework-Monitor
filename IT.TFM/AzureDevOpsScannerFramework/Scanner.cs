@@ -416,6 +416,12 @@ namespace AzureDevOpsScannerFramework
             }
         }
 
+        async Task<DeploymentSettings> IScanner.ReleaseVariablesAsync(ProjectData.Release release)
+        {
+            var settings = await api.GetClassicReleaseDeploymentSettingsAsync(release.Url);
+            return settings;
+        }
+
         IEnumerable<string> IScanner.FilePropertyNames => propertyFields.AsEnumerable();
 
         string IScanner.BasePath

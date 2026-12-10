@@ -108,6 +108,8 @@ namespace RepoScan.FileLocator
             {
                 var release = pipeline as Release;
                 await pipelineWriter.WriteReleaseAsync(release);
+
+                var deploymentSettings = await GetReleaseVariablesAsync(scanner, release);
             }
         }
 
@@ -154,6 +156,12 @@ namespace RepoScan.FileLocator
 
                 await writer.LinkToFileAsync(pipeline.PipelineId, pipeline.RepositoryId, filePath);
             }
+        }
+
+        private static async Task<DeploymentSettings> GetReleaseVariablesAsync(IScanner scanner, Release release)
+        {
+            var settings = await scanner.ReleaseVariablesAsync(release);
+            return settings;
         }
 
         #endregion

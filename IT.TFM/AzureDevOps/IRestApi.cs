@@ -1,5 +1,7 @@
 ﻿using AzureDevOps.Models;
 
+using ProjectData;
+
 namespace AzureDevOps
 {
     public interface IRestApi
@@ -53,5 +55,7 @@ namespace AzureDevOps
         Task<string> GetPipelineRunLogSignedUrlAsync();
 
         Task<string> GetPipelineLogContentAsync(string url);
+
+        Task<DeploymentSettings> GetClassicReleaseDeploymentSettingsAsync(string url);
     }
 }

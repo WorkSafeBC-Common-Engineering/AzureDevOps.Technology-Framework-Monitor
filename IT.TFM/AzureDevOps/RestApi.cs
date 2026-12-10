@@ -3,8 +3,11 @@
 using Microsoft.Extensions.Logging;
 
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 using Parameters;
+
+using ProjectData;
 
 using System;
 using System.Data.SqlTypes;
@@ -26,6 +29,8 @@ namespace AzureDevOps
         }
 
         private const int maxRetries = 3;
+
+        private const string releaseVariables = "release";
 
         private const string fieldBaseUrl = "{baseUrl}";
 
@@ -50,6 +55,8 @@ namespace AzureDevOps
         private const string fieldPagingTop = "{$top}";
 
         private const string fieldPagingSkip = "{$skip}";
+
+        private const string fieldGroupId = "{groupId}";
 
         private const string apiVersion = "api-version=7.1";
 
@@ -79,6 +86,8 @@ namespace AzureDevOps
 
         private const string getReleaseRunsUrl = "https://vsrm.dev.azure.com/{organization}/{project}/_apis/release/releases?definitionId={definitionId}&{apiVersion}";
 
+        private const string getVariableGroupUrl = "https://{baseUrl}/{organization}/{project}/_apis/distributedtask/variablegroups/{groupId}?{apiVersion}";
+
         private readonly Dictionary<string, HttpClient> httpClients = [];
 
         private static readonly Semaphore waitOnApiCall = new(1, 1);
@@ -99,7 +108,7 @@ namespace AzureDevOps
 
         public string Repository { get; set; } = string.Empty;
 
-        public int Pipeline {  get; set; }
+        public int Pipeline { get; set; }
 
         public int Run { get; set; }
 
@@ -343,8 +352,8 @@ namespace AzureDevOps
                         release.LastRunUrl = run.Url;
                         release.State = run.Status;
                         release.Result = null;
-                   }
-                }                
+                    }
+                }
 
                 if (string.IsNullOrEmpty(release.Url))
                 {
@@ -419,6 +428,27 @@ namespace AzureDevOps
             return content;
         }
 
+        async Task<DeploymentSettings> IRestApi.GetClassicReleaseDeploymentSettingsAsync(string url)
+        {
+            DeploymentSettings settings = new();
+            var content = await CallApiAsync(url);
+            var releaseData = JsonConvert.DeserializeObject<AzDoReleaseVariables>(content)
+                ?? throw new JsonSerializationException("The release definition response did not contain a JSON object.");
+
+            // first, get the variables for the release as a whole
+            var variables = await GetEnvironmentVariablesAsync(releaseVariables, releaseData.Variables, releaseData.VariableGroups);
+            settings.Environments.Add(variables);
+
+            // next, get the variables for each environment in the release, if any.
+            foreach (var environment in releaseData.Environments)
+            {
+                var envVariables = await GetEnvironmentVariablesAsync(environment.Name ?? "<UNKNOWN>", environment.Variables, environment.VariableGroups);
+                settings.Environments.Add(envVariables);
+            }
+
+            return settings;
+        }
+
         #endregion
 
         #region IDisposable Implementation
@@ -476,7 +506,8 @@ namespace AzureDevOps
                               .Replace(fieldLog, Log.ToString())
                               .Replace(fieldReleaseDefinitionId, ReleaseDefinition.ToString())
                               .Replace(fieldPagingTop, PagingTop.ToString())
-                              .Replace(fieldPagingSkip, PagingSkip.ToString());
+                              .Replace(fieldPagingSkip, PagingSkip.ToString())
+                              .Replace(fieldGroupId, GroupId.ToString());
         }
 
         private string AuthHeader()
@@ -676,7 +707,7 @@ namespace AzureDevOps
                             var resetTime = DateTimeOffset.FromUnixTimeSeconds((long)value);
                             Logger.LogInformation("ThrottleApi: x-ratelimit-reset = {ResetTime}", resetTime);
                         }
-                        
+
                         break;
                 }
             }
@@ -720,6 +751,35 @@ namespace AzureDevOps
 
             var runs = JsonConvert.DeserializeObject<AzDoReleaseRunsList>(content);
             return runs ?? new AzDoReleaseRunsList();
+        }
+
+        private int GroupId { get; set; }
+
+        private async Task<DeploymentEnvironment> GetEnvironmentVariablesAsync(string environment, Dictionary<string, AzDoReleaseVariable> variables, int[] variableGroups)
+        {
+            var envSettings = new DeploymentEnvironment(environment, false, "envName", "pool", "vmImage");
+
+            foreach (var variable in variables)
+            {
+                envSettings.Variables[$"var.{variable.Key}"] = variable.Value.Value;
+            }
+
+            foreach (var groupId in variableGroups)
+            {
+                // Handle variable groups if needed
+                GroupId = groupId;
+                var content = await CallApiAsync(GetUrl(getVariableGroupUrl));
+                var groupData = JObject.Parse(content)["variables"]
+                    ?.ToObject<Dictionary<string, AzDoReleaseVariable>>()
+                    ?? throw new JsonSerializationException($"The variable group {groupId} response did not contain a variables object.");
+
+                foreach (var groupVariable in groupData)
+                {
+                    envSettings.Variables[$"vargroup.{groupVariable.Key}"] = groupVariable.Value.Value;
+                }
+            }
+
+            return envSettings;
         }
 
         #endregion

@@ -26,6 +26,8 @@ namespace ProjectData.Interfaces
 
         Task<IEnumerable<Pipeline>> Releases(Guid projectId, string repositoryId);
 
+        Task<DeploymentSettings> ReleaseVariablesAsync(Release release);
+
         void DeleteFiles();
 
         FileItem FileDetails(Guid projectId, Guid repositoryId, FileItem file);
