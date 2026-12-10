@@ -229,7 +229,7 @@ namespace RepoScan.FileLocator
 
                     if (fileInfo.FileType == FileItemType.YamlPipeline && fileInfo.DeploymentSettings.Environments.Count > 0)
                     {
-                        var writer = StorageFactory.GetDeploymentSettingsWritter();
+                        var writer = StorageFactory.GetDeploymentSettingsWriter();
                         await writer.WriteAsync(fileInfo);
                     }
 
