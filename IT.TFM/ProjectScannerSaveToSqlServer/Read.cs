@@ -615,6 +615,29 @@ namespace ProjectScannerSaveToSqlServer
             return [.. pipelineList];
         }
 
+        async Task<Pipeline> IStorageReader.GetPipelineAsync(string projectId, int pipelineId)
+        {
+            var pipeline = context.Projects.Single(p => p.ProjectId == projectId)
+                                  .Pipelines.Single(p => p.PipelineId == pipelineId && p.Type.Equals("release", StringComparison.OrdinalIgnoreCase));
+
+            return new Pipeline
+            {
+                Id = pipeline.Id,
+                ProjectId = pipeline.Project.ProjectId,
+                Name = pipeline.Name,
+                Folder = pipeline.Folder,
+                Revision = pipeline.Revision,
+                Url = pipeline.Url,
+                Type = pipeline.Type,
+                PipelineType = pipeline.PipelineType,
+                Path = pipeline.Path,
+                YamlType = pipeline.YamlType,
+                BlueprintApplicationType = pipeline.BlueprintType?.Value ?? string.Empty,
+                Portfolio = pipeline.Portfolio,
+                Product = pipeline.Product,
+            };
+        }
+
         IEnumerable<EolVersion> IStorageReader.GetEolVersions()
         {
             var versions = context.EolVersions.AsNoTracking().ToArray();

@@ -102,7 +102,9 @@ namespace RepoScan.FileLocator
         public static async Task ScanReleasesAsync(IScanner scanner, Guid projectId, string repositoryId)
         {
             var releases = await scanner.Releases(projectId, repositoryId);
+
             var pipelineWriter = StorageFactory.GetPipelineWriter();
+            var deploymentWriter = StorageFactory.GetDeploymentSettingsWriter();
 
             foreach (var pipeline in releases)
             {
@@ -110,6 +112,7 @@ namespace RepoScan.FileLocator
                 await pipelineWriter.WriteReleaseAsync(release);
 
                 var deploymentSettings = await GetReleaseVariablesAsync(scanner, release);
+                await deploymentWriter.WriteAsync(projectId, release.Id, deploymentSettings);
             }
         }
 

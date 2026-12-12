@@ -58,6 +58,8 @@ namespace AzureDevOps
 
         private const string fieldGroupId = "{groupId}";
 
+        private const string fieldQueueId = "{queueId}";
+
         private const string apiVersion = "api-version=7.1";
 
         private const string getProjectUrl = "https://{baseUrl}/{organization}/_apis/projects/{project}?{apiVersion}";
@@ -87,6 +89,8 @@ namespace AzureDevOps
         private const string getReleaseRunsUrl = "https://vsrm.dev.azure.com/{organization}/{project}/_apis/release/releases?definitionId={definitionId}&{apiVersion}";
 
         private const string getVariableGroupUrl = "https://{baseUrl}/{organization}/{project}/_apis/distributedtask/variablegroups/{groupId}?{apiVersion}";
+
+        private const string getQueueUrl = "https://{baseUrl}/{organization}{project}/_apis/distributedtask/queues/{queueId}?{apiVersion}";
 
         private readonly Dictionary<string, HttpClient> httpClients = [];
 
@@ -436,13 +440,13 @@ namespace AzureDevOps
                 ?? throw new JsonSerializationException("The release definition response did not contain a JSON object.");
 
             // first, get the variables for the release as a whole
-            var variables = await GetEnvironmentVariablesAsync(releaseVariables, releaseData.Variables, releaseData.VariableGroups);
+            var variables = await GetVariablesForReleaseAsync(releaseData);
             settings.Environments.Add(variables);
 
             // next, get the variables for each environment in the release, if any.
             foreach (var environment in releaseData.Environments)
             {
-                var envVariables = await GetEnvironmentVariablesAsync(environment.Name ?? "<UNKNOWN>", environment.Variables, environment.VariableGroups);
+                var envVariables = await GetVariablesForEnvironmentAsync(environment, variables.Active);
                 settings.Environments.Add(envVariables);
             }
 
@@ -507,7 +511,8 @@ namespace AzureDevOps
                               .Replace(fieldReleaseDefinitionId, ReleaseDefinition.ToString())
                               .Replace(fieldPagingTop, PagingTop.ToString())
                               .Replace(fieldPagingSkip, PagingSkip.ToString())
-                              .Replace(fieldGroupId, GroupId.ToString());
+                              .Replace(fieldGroupId, GroupId.ToString())
+                              .Replace(fieldQueueId, QueueId.ToString());
         }
 
         private string AuthHeader()
@@ -755,16 +760,57 @@ namespace AzureDevOps
 
         private int GroupId { get; set; }
 
-        private async Task<DeploymentEnvironment> GetEnvironmentVariablesAsync(string environment, Dictionary<string, AzDoReleaseVariable> variables, int[] variableGroups)
-        {
-            var envSettings = new DeploymentEnvironment(environment, false, "envName", "pool", "vmImage");
+        private int QueueId { get; set; }
 
-            foreach (var variable in variables)
+        private async Task<DeploymentEnvironment> GetVariablesForReleaseAsync(AzDoReleaseVariables release)
+        {
+            var envSettings = new DeploymentEnvironment(releaseVariables, !release.IsDisabled, string.Empty, string.Empty, string.Empty);
+
+            foreach (var variable in release.Variables)
             {
-                envSettings.Variables[$"var.{variable.Key}"] = variable.Value.Value;
+                envSettings.Variables[$"var.{variable.Key}"] = variable.Value.Value ?? string.Empty;
             }
 
-            foreach (var groupId in variableGroups)
+            foreach (var groupId in release.VariableGroups)
+            {
+                // Handle variable groups if needed
+                GroupId = groupId;
+                var content = await CallApiAsync(GetUrl(getVariableGroupUrl));
+                if (string.IsNullOrEmpty(content))
+                {
+                    continue;
+                }
+
+                try
+                {
+                    var groupData = JObject.Parse(content)["variables"]
+                        ?.ToObject<Dictionary<string, AzDoReleaseVariable>>()
+                        ?? throw new JsonSerializationException($"The variable group {groupId} response did not contain a variables object.");
+
+                    foreach (var groupVariable in groupData)
+                    {
+                        envSettings.Variables[$"vargroup.{groupVariable.Key}"] = groupVariable.Value.Value ?? string.Empty;
+                    }
+                }
+                catch
+                {
+                    continue;
+                }
+            }
+
+            return envSettings;
+        }
+
+        private async Task<DeploymentEnvironment> GetVariablesForEnvironmentAsync(AzDoReleaseEnvironment environment, bool isActive)
+        {
+            var envSettings = new DeploymentEnvironment(environment.Name, isActive, string.Empty, string.Empty, string.Empty);
+
+            foreach (var variable in environment.Variables)
+            {
+                envSettings.Variables[$"var.{variable.Key}"] = variable.Value.Value ?? string.Empty;
+            }
+
+            foreach (var groupId in environment.VariableGroups)
             {
                 // Handle variable groups if needed
                 GroupId = groupId;
@@ -775,11 +821,33 @@ namespace AzureDevOps
 
                 foreach (var groupVariable in groupData)
                 {
-                    envSettings.Variables[$"vargroup.{groupVariable.Key}"] = groupVariable.Value.Value;
+                    envSettings.Variables[$"vargroup.{groupVariable.Key}"] = groupVariable.Value.Value ?? string.Empty;
                 }
             }
 
+            envSettings.Pool = await GetQueueNameAsync(environment.DeployPhases);
+
             return envSettings;
+        }
+
+        private async Task<string> GetQueueNameAsync(Deployphase[] deployPhases)
+        {
+            if (deployPhases.Length == 0)
+            {
+                return string.Empty;
+            }
+
+            var queueId = deployPhases[0].DeploymentInput?.QueueId ?? 0;
+            if (queueId == 0)
+            {
+                return string.Empty;
+            }
+
+            QueueId = queueId;
+            var content = await CallApiAsync(GetUrl(getQueueUrl));
+            var queueData = JsonConvert.DeserializeObject<AzDoQueue> (content);
+
+            return queueData?.Name ?? string.Empty;
         }
 
         #endregion

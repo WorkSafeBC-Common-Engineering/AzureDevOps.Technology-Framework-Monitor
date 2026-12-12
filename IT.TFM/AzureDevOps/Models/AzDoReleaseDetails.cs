@@ -99,7 +99,7 @@
         public Predeployapprovals? PreDeployApprovals { get; set; }
         public Deploystep? DeployStep { get; set; }
         public Postdeployapprovals? PostDeployApprovals { get; set; }
-        public Deployphas[] DeployPhases { get; set; } = [];
+        public Deployphase[] DeployPhases { get; set; } = [];
         public Environmentoptions? EnvironmentOptions { get; set; }
         public object[] Demands { get; set; } = [];
         public Condition[] Conditions { get; set; } = [];
@@ -230,7 +230,7 @@
         public object[] Gates { get; set; } = [];
     }
 
-    public class Deployphas
+    public class Deployphase
     {
         public Deploymentinput? DeploymentInput { get; set; }
         public int Rank { get; set; }

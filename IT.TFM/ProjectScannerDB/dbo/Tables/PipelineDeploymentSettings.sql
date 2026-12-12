@@ -1,7 +1,7 @@
 ﻿CREATE TABLE [dbo].[PipelineDeploymentSettings](
 	[Id] [int] IDENTITY(1,1) NOT NULL,
 	[PipelineId] [int] NOT NULL,
-	[Environment] [nvarchar](50) NULL,
+	[Environment] [nvarchar](MAX) NULL,
 	[Active] [bit] NOT NULL,
 	[EnvironmentName] [nvarchar](50) NULL,
 	[Pool] [nvarchar](100) NULL,

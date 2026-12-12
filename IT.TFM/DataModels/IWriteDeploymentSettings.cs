@@ -10,5 +10,7 @@ namespace RepoScan.DataModels
     public interface IWriteDeploymentSettings
     {
         Task WriteAsync(ProjectData.FileItem file);
+
+        Task WriteAsync(Guid projectId, int pipelineId, DeploymentSettings settings);
     }
 }

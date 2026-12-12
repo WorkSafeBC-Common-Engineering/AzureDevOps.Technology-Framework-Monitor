@@ -37,6 +37,20 @@ namespace RepoScan.Storage.SqlServer
             }
         }
 
+        async Task IWriteDeploymentSettings.WriteAsync(Guid projectId, int pipelineId, ProjectData.DeploymentSettings settings)
+        {
+            ProjectData.Pipeline pipeline;
+            using (var reader = DataStorage.StorageFactory.GetStorageReader())
+            {
+                pipeline = await reader.GetPipelineAsync(projectId.ToString("D"), pipelineId);
+            }
+
+            using var writer = DataStorage.StorageFactory.GetStorageWriter();
+
+            await writer.DeleteDeploymentSettingsAsync(pipeline.Id);
+            await writer.WriteDeploymentSettingsAsync(pipeline.Id, settings);
+        }
+
         #endregion
     }
 }

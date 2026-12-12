@@ -36,6 +36,8 @@ namespace ProjectData.Interfaces
 
         Task<Pipeline[]> GetPipelinesByFileReferenceAsync(string repositoryId, string path);
 
+        Task<Pipeline> GetPipelineAsync(string projectId, int pipelineId);
+
         Task<IEnumerable<NuGetFeed>> GetNuGetFeedsAsync();
 
         Task<IEnumerable<FileItem>> GetFilesWithPropertiesAsync(FileItemType fileType, string propertyId, string propertyValue);
