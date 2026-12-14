@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Logging.Abstractions;
+
 using Parser.Interfaces;
 
 using ProjectData;
@@ -176,7 +178,7 @@ namespace PythonVersionUnitTests
 
         private static void Parse(FileItem file, params string[] content)
         {
-            var parser = (IFileParser)new PipelineParser();
+            var parser = (IFileParser)new PipelineParser(NullLoggerFactory.Instance);
             parser.Parse(file, content);
         }
     }

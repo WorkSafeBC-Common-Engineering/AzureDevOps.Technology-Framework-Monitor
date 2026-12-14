@@ -99,7 +99,7 @@ namespace RepoScan.FileLocator
             }
         }
 
-        public static async Task ScanReleasesAsync(IScanner scanner, Guid projectId, string repositoryId)
+        public async Task ScanReleasesAsync(IScanner scanner, Guid projectId, string repositoryId)
         {
             var releases = await scanner.Releases(projectId, repositoryId);
 
@@ -108,6 +108,7 @@ namespace RepoScan.FileLocator
 
             foreach (var pipeline in releases)
             {
+                Logger.LogInformation("Processing pipeline: {PipelineName}", pipeline.Name);
                 var release = pipeline as Release;
                 await pipelineWriter.WriteReleaseAsync(release);
 

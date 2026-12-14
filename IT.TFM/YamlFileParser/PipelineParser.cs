@@ -1,4 +1,6 @@
-﻿using Parser.Interfaces;
+﻿using Microsoft.Extensions.Logging;
+
+using Parser.Interfaces;
 
 using ProjectData;
 
@@ -15,6 +17,8 @@ namespace YamlFileParser
     {
         #region Private Members
 
+        private readonly PipelineDeploymentParser deploymentParser;
+
         private static readonly char[] variableSeparator = [':'];
         private const string v1TemplateRepo = "/AzureDevOps.Automation.Pipeline.Templates";
         private const string v2TemplateRepo = "/AzureDevOps.Automation.Pipeline.Templates.v2";
@@ -22,6 +26,12 @@ namespace YamlFileParser
         private const string pythonVersionPropertyKey = "PythonVersion";
         private const string pythonMajorVersionPropertyKey = "PythonMajorVersion";
         private const string inconsistentPythonVersionKey = "PythonInconsistentVersion";
+
+        public PipelineParser(ILoggerFactory loggerFactory)
+        {
+            ArgumentNullException.ThrowIfNull(loggerFactory);
+            deploymentParser = new PipelineDeploymentParser(loggerFactory.CreateLogger<PipelineDeploymentParser>());
+        }
 
         #endregion
 
@@ -159,7 +169,7 @@ namespace YamlFileParser
             }
         }
 
-        private static void ParsePipelineFile(FileItem file, string[] cleanContent)
+        private void ParsePipelineFile(FileItem file, string[] cleanContent)
         {
             var variables = ParseVariables(cleanContent);
 
@@ -227,7 +237,7 @@ namespace YamlFileParser
             ParseUsePythonVersionTasks(cleanContent, variables, file);
         }
 
-        private static void ParseDeploymentSettings(FileItem file)
+        private void ParseDeploymentSettings(FileItem file)
         {
             // First we need to determine the name of the config.yml file specific to this pipeline.
             var portfolio = file.PipelineProperties["portfolio"].ToLower();
@@ -247,7 +257,7 @@ namespace YamlFileParser
             var contents = File.ReadAllLines(configFile);
             var cleanContent = StripComments(contents);
 
-            PipelineDeploymentParser.Parse(file, cleanContent);
+            deploymentParser.Parse(file, cleanContent);
         }
 
         private static void ParseUsePythonVersionTasks(string[] content, Dictionary<string, string> variables, FileItem file)

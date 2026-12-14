@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Primitives;
+﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Primitives;
 
 using Parameters;
 
@@ -20,6 +21,8 @@ namespace YamlFileParser
     internal class PipelineDeploymentParser
     {
         #region Private Members
+
+        private readonly ILogger<PipelineDeploymentParser> Logger;
 
         // The following identify sections in the config.yml file
         private static readonly string[] sectionHeaders = 
@@ -156,15 +159,22 @@ namespace YamlFileParser
 
         #endregion
 
+        internal PipelineDeploymentParser(ILogger<PipelineDeploymentParser> logger)
+        {
+            ArgumentNullException.ThrowIfNull(logger);
+            Logger = logger;
+        }
+
         #region Internal Methods
 
-        internal static void Parse(FileItem file, string[] content)
+        internal void Parse(FileItem file, string[] content)
         {
             var sections = GetConfigSections(content);
 
             GetCommonSettings(file, sections);
 
             var blueprint = Enum.Parse<BlueprintType>(file.PipelineProperties["blueprintType"]);
+            Logger.LogDebug("Parsing deployment settings: file {FilePath} for blueprint {BlueprintType}", file.Path, blueprint);
 
             switch (blueprint)
             {

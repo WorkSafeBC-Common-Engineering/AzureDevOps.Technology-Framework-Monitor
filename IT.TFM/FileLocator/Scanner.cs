@@ -83,7 +83,7 @@ namespace RepoScan.FileLocator
 
                     await PipelineScanner.ScanAsync(scanner, project.Id, repositoryId);
 
-                    await PipelineScanner.ScanReleasesAsync(scanner, project.Id, repositoryId);
+                    await pipelineScanner.ScanReleasesAsync(scanner, project.Id, repositoryId);
                 }
             }
         }

@@ -1,0 +1,1751 @@
+{
+  "source": "userInterface",
+  "revision": 1011,
+  "description": null,
+  "createdBy": {
+    "displayName": "de Costa, Alvin",
+    "url": "https://spsprodcca1.vssps.visualstudio.com/A4eba774c-c9f9-4035-b5a2-0076caa7aae7/_apis/Identities/0755e0cd-6af7-65c1-8c9a-1b2edf775833",
+    "_links": {
+      "avatar": {
+        "href": "https://dev.azure.com/wcbbc/_apis/GraphProfile/MemberAvatars/aad.MDc1NWUwY2QtNmFmNy03NWMxLThjOWEtMWIyZWRmNzc1ODMz"
+      }
+    },
+    "id": "0755e0cd-6af7-65c1-8c9a-1b2edf775833",
+    "uniqueName": "AD15244@worksafebc.com",
+    "imageUrl": "https://dev.azure.com/wcbbc/_apis/GraphProfile/MemberAvatars/aad.MDc1NWUwY2QtNmFmNy03NWMxLThjOWEtMWIyZWRmNzc1ODMz",
+    "descriptor": "aad.MDc1NWUwY2QtNmFmNy03NWMxLThjOWEtMWIyZWRmNzc1ODMz"
+  },
+  "createdOn": "2022-02-22T18:58:23.63Z",
+  "modifiedBy": {
+    "displayName": "AzureDevOps_Automation_ServAcc",
+    "url": "https://spsprodcca1.vssps.visualstudio.com/A4eba774c-c9f9-4035-b5a2-0076caa7aae7/_apis/Identities/d8ce5309-e5b3-63cf-8a51-c641b20cb10f",
+    "_links": {
+      "avatar": {
+        "href": "https://dev.azure.com/wcbbc/_apis/GraphProfile/MemberAvatars/aad.ZDhjZTUzMDktZTViMy03M2NmLThhNTEtYzY0MWIyMGNiMTBm"
+      }
+    },
+    "id": "d8ce5309-e5b3-63cf-8a51-c641b20cb10f",
+    "uniqueName": "AzureDevOps_Automation_ServAcc@worksafebc.com",
+    "imageUrl": "https://dev.azure.com/wcbbc/_apis/GraphProfile/MemberAvatars/aad.ZDhjZTUzMDktZTViMy03M2NmLThhNTEtYzY0MWIyMGNiMTBm",
+    "descriptor": "aad.ZDhjZTUzMDktZTViMy03M2NmLThhNTEtYzY0MWIyMGNiMTBm"
+  },
+  "modifiedOn": "2026-12-06T12:15:20.963Z",
+  "isDeleted": false,
+  "isDisabled": false,
+  "lastRelease": {
+    "id": 28483,
+    "name": "Claims.wcb.Messaging.AppInterface.CMS_EAS 2.1.0-b18.r1",
+    "artifacts": [],
+    "_links": {
+
+    },
+    "description": "",
+    "releaseDefinition": {
+      "id": 4428,
+      "projectReference": null,
+      "_links": {
+
+      }
+    },
+    "createdOn": "2022-05-05T22:34:11.4Z",
+    "createdBy": {
+      "displayName": "Chen, Hejun",
+      "url": "https://spsprodcca1.vssps.visualstudio.com/A4eba774c-c9f9-4035-b5a2-0076caa7aae7/_apis/Identities/53015ceb-f15d-6832-868b-250c0319be36",
+      "_links": {
+        "avatar": {
+          "href": "https://dev.azure.com/wcbbc/_apis/GraphProfile/MemberAvatars/aad.NTMwMTVjZWItZjE1ZC03ODMyLTg2OGItMjUwYzAzMTliZTM2"
+        }
+      },
+      "id": "53015ceb-f15d-6832-868b-250c0319be36",
+      "uniqueName": "HC57027@worksafebc.com",
+      "imageUrl": "https://dev.azure.com/wcbbc/_apis/GraphProfile/MemberAvatars/aad.NTMwMTVjZWItZjE1ZC03ODMyLTg2OGItMjUwYzAzMTliZTM2",
+      "inactive": true,
+      "descriptor": "aad.NTMwMTVjZWItZjE1ZC03ODMyLTg2OGItMjUwYzAzMTliZTM2"
+    }
+  },
+  "variables": {
+    "AppFolder": {
+      "value": "wcb.Messaging.Service"
+    },
+    "AppRootFolder": {
+      "value": "D:\\Apps"
+    },
+    "ServiceFolder": {
+      "value": "WinSvc"
+    },
+    "system.debug": {
+      "value": "false"
+    },
+    "TempRootFolder": {
+      "value": "D:\\temp"
+    },
+    "WebAppName": {
+      "value": "WCB.Messaging.AppInterface.CMS_EAS"
+    },
+    "WebAppShortName": {
+      "value": "CMS_EAS"
+    }
+  },
+  "variableGroups": [ 147 ],
+  "environments": [
+    {
+      "id": 33947,
+      "name": "Development",
+      "rank": 1,
+      "owner": {
+        "displayName": "de Costa, Alvin",
+        "url": "https://spsprodcca1.vssps.visualstudio.com/A4eba774c-c9f9-4035-b5a2-0076caa7aae7/_apis/Identities/0755e0cd-6af7-65c1-8c9a-1b2edf775833",
+        "_links": {
+          "avatar": {
+            "href": "https://dev.azure.com/wcbbc/_apis/GraphProfile/MemberAvatars/aad.MDc1NWUwY2QtNmFmNy03NWMxLThjOWEtMWIyZWRmNzc1ODMz"
+          }
+        },
+        "id": "0755e0cd-6af7-65c1-8c9a-1b2edf775833",
+        "uniqueName": "AD15244@worksafebc.com",
+        "imageUrl": "https://dev.azure.com/wcbbc/_apis/GraphProfile/MemberAvatars/aad.MDc1NWUwY2QtNmFmNy03NWMxLThjOWEtMWIyZWRmNzc1ODMz",
+        "descriptor": "aad.MDc1NWUwY2QtNmFmNy03NWMxLThjOWEtMWIyZWRmNzc1ODMz"
+      },
+      "variables": {
+
+      },
+      "variableGroups": [],
+      "preDeployApprovals": {
+        "approvals": [
+          {
+            "rank": 1,
+            "isAutomated": true,
+            "isNotificationOn": false,
+            "id": 566343
+          }
+        ],
+        "approvalOptions": {
+          "requiredApproverCount": null,
+          "releaseCreatorCanBeApprover": false,
+          "autoTriggeredAndPreviousEnvironmentApprovedCanBeSkipped": false,
+          "enforceIdentityRevalidation": false,
+          "timeoutInMinutes": 0,
+          "executionOrder": "beforeGates"
+        }
+      },
+      "deployStep": {
+        "id": 109421
+      },
+      "postDeployApprovals": {
+        "approvals": [
+          {
+            "rank": 1,
+            "isAutomated": true,
+            "isNotificationOn": false,
+            "id": 566344
+          }
+        ],
+        "approvalOptions": {
+          "requiredApproverCount": null,
+          "releaseCreatorCanBeApprover": false,
+          "autoTriggeredAndPreviousEnvironmentApprovedCanBeSkipped": false,
+          "enforceIdentityRevalidation": false,
+          "timeoutInMinutes": 0,
+          "executionOrder": "afterSuccessfulGates"
+        }
+      },
+      "deployPhases": [
+        {
+          "deploymentInput": {
+            "parallelExecution": {
+              "parallelExecutionType": "none"
+            },
+            "agentSpecification": null,
+            "skipArtifactsDownload": false,
+            "artifactsDownloadInput": {
+              "downloadInputs": []
+            },
+            "queueId": 696,
+            "demands": [],
+            "enableAccessToken": false,
+            "timeoutInMinutes": 0,
+            "jobCancelTimeoutInMinutes": 1,
+            "condition": "succeeded()",
+            "overrideInputs": {
+
+            }
+          },
+          "rank": 1,
+          "phaseType": "agentBasedDeployment",
+          "name": "Agent job - AIC Deployment",
+          "refName": null,
+          "workflowTasks": [
+            {
+              "taskId": "1e244d32-2dd4-4165-96fb-b7441ca9331e",
+              "version": "1.*",
+              "name": "Azure Key Vault: DV-DV-ITAppDelivery-KV",
+              "refName": "",
+              "enabled": true,
+              "alwaysRun": false,
+              "continueOnError": false,
+              "timeoutInMinutes": 0,
+              "retryCountOnTaskFailure": 0,
+              "definitionType": "task",
+              "overrideInputs": {
+
+              },
+              "condition": "succeeded()",
+              "environment": {
+
+              },
+              "inputs": {
+                "ConnectedServiceName": "8040b62c-c752-455e-be9c-b1cf3ac8c1c4",
+                "KeyVaultName": "DV-DV-ITAppDelivery-KV",
+                "SecretsFilter": "*",
+                "RunAsPreJob": "false"
+              }
+            },
+            {
+              "taskId": "2a2f9ae0-667f-421b-8da0-4dc943261fcd",
+              "version": "1.*",
+              "name": "Task group: Claims.WCB.Messaging.AppInterface.EAS $(AppFolder)",
+              "refName": "",
+              "enabled": true,
+              "alwaysRun": true,
+              "continueOnError": true,
+              "timeoutInMinutes": 0,
+              "retryCountOnTaskFailure": 0,
+              "definitionType": "metaTask",
+              "overrideInputs": {
+
+              },
+              "condition": "succeededOrFailed()",
+              "environment": {
+
+              },
+              "inputs": {
+                "AppFolder": "$(AppFolder)",
+                "AppRootFolder": "$(AppRootFolder)",
+                "BatchServer": "$(ServerNameDV)",
+                "Password": "$(Password)",
+                "ServiceFolder": "$(ServiceFolder)",
+                "Username": "$(UsernameDV)",
+                "WebAppName": "$(WebAppName)",
+                "WebAppShortName": "$(WebAppShortName)"
+              }
+            }
+          ]
+        }
+      ],
+      "environmentOptions": {
+        "emailNotificationType": "OnlyOnFailure",
+        "emailRecipients": "release.environment.owner;release.creator",
+        "skipArtifactsDownload": false,
+        "timeoutInMinutes": 0,
+        "enableAccessToken": false,
+        "publishDeploymentStatus": true,
+        "badgeEnabled": false,
+        "autoLinkWorkItems": false,
+        "pullRequestDeploymentEnabled": false
+      },
+      "demands": [],
+      "conditions": [
+        {
+          "name": "ReleaseStarted",
+          "conditionType": "event",
+          "value": "",
+          "result": null
+        }
+      ],
+      "executionPolicy": {
+        "concurrencyCount": 1,
+        "queueDepthCount": 0
+      },
+      "schedules": [],
+      "currentRelease": {
+        "id": 28483,
+        "url": "https://vsrm.dev.azure.com/wcbbc/044d2d6a-c021-46b5-8193-fb552055dcb0/_apis/Release/releases/28483",
+        "_links": {
+
+        }
+      },
+      "retentionPolicy": {
+        "daysToKeep": 30,
+        "releasesToKeep": 3,
+        "retainBuild": true
+      },
+      "processParameters": {
+
+      },
+      "properties": {
+        "LinkBoardsWorkItems": {
+          "$type": "System.String",
+          "$value": "False"
+        }
+      },
+      "preDeploymentGates": {
+        "id": 0,
+        "gatesOptions": null,
+        "gates": []
+      },
+      "postDeploymentGates": {
+        "id": 0,
+        "gatesOptions": null,
+        "gates": []
+      },
+      "environmentTriggers": [],
+      "badgeUrl": "https://vsrm.dev.azure.com/wcbbc/_apis/public/Release/badge/044d2d6a-c021-46b5-8193-fb552055dcb0/4428/33947"
+    },
+    {
+      "id": 33949,
+      "name": "SystemTest",
+      "rank": 2,
+      "owner": {
+        "displayName": "de Costa, Alvin",
+        "url": "https://spsprodcca1.vssps.visualstudio.com/A4eba774c-c9f9-4035-b5a2-0076caa7aae7/_apis/Identities/0755e0cd-6af7-65c1-8c9a-1b2edf775833",
+        "_links": {
+          "avatar": {
+            "href": "https://dev.azure.com/wcbbc/_apis/GraphProfile/MemberAvatars/aad.MDc1NWUwY2QtNmFmNy03NWMxLThjOWEtMWIyZWRmNzc1ODMz"
+          }
+        },
+        "id": "0755e0cd-6af7-65c1-8c9a-1b2edf775833",
+        "uniqueName": "AD15244@worksafebc.com",
+        "imageUrl": "https://dev.azure.com/wcbbc/_apis/GraphProfile/MemberAvatars/aad.MDc1NWUwY2QtNmFmNy03NWMxLThjOWEtMWIyZWRmNzc1ODMz",
+        "descriptor": "aad.MDc1NWUwY2QtNmFmNy03NWMxLThjOWEtMWIyZWRmNzc1ODMz"
+      },
+      "variables": {
+
+      },
+      "variableGroups": [],
+      "preDeployApprovals": {
+        "approvals": [
+          {
+            "rank": 1,
+            "isAutomated": false,
+            "isNotificationOn": false,
+            "approver": {
+              "displayName": "[TEAM FOUNDATION]\\AzureDevOps_IT_AppDelivery_CM20_TeamApprover",
+              "url": "https://spsprodcca1.vssps.visualstudio.com/A4eba774c-c9f9-4035-b5a2-0076caa7aae7/_apis/Identities/9b1d77db-e5c6-46d5-aea2-08d16efa99ce",
+              "_links": {
+                "avatar": {
+                  "href": "https://dev.azure.com/wcbbc/_apis/GraphProfile/MemberAvatars/aadgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM0NDY3NDcxNDktMzczMzQzNTcxMy0yMTY2MDI0ODkzLTY5MDA0NTg1OQ"
+                }
+              },
+              "id": "9b1d77db-e5c6-46d5-aea2-08d16efa99ce",
+              "uniqueName": "vstfs:///Framework/IdentityDomain/4eba774c-c9f9-4035-b5a2-0076caa7aae7\\AzureDevOps_IT_AppDelivery_CM20_TeamApprover",
+              "imageUrl": "https://dev.azure.com/wcbbc/_apis/GraphProfile/MemberAvatars/aadgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM0NDY3NDcxNDktMzczMzQzNTcxMy0yMTY2MDI0ODkzLTY5MDA0NTg1OQ",
+              "isContainer": true,
+              "descriptor": "aadgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTM0NDY3NDcxNDktMzczMzQzNTcxMy0yMTY2MDI0ODkzLTY5MDA0NTg1OQ"
+            },
+            "id": 652279
+          }
+        ],
+        "approvalOptions": {
+          "requiredApproverCount": null,
+          "releaseCreatorCanBeApprover": true,
+          "autoTriggeredAndPreviousEnvironmentApprovedCanBeSkipped": false,
+          "enforceIdentityRevalidation": false,
+          "timeoutInMinutes": 0,
+          "executionOrder": "beforeGates"
+        }
+      },
+      "deployStep": {
+        "id": 109419
+      },
+      "postDeployApprovals": {
+        "approvals": [
+          {
+            "rank": 1,
+            "isAutomated": true,
+            "isNotificationOn": false,
+            "id": 652280
+          }
+        ],
+        "approvalOptions": {
+          "requiredApproverCount": null,
+          "releaseCreatorCanBeApprover": false,
+          "autoTriggeredAndPreviousEnvironmentApprovedCanBeSkipped": false,
+          "enforceIdentityRevalidation": false,
+          "timeoutInMinutes": 0,
+          "executionOrder": "afterSuccessfulGates"
+        }
+      },
+      "deployPhases": [
+        {
+          "deploymentInput": {
+            "parallelExecution": {
+              "parallelExecutionType": "none"
+            },
+            "agentSpecification": null,
+            "skipArtifactsDownload": false,
+            "artifactsDownloadInput": {
+              "downloadInputs": []
+            },
+            "queueId": 696,
+            "demands": [],
+            "enableAccessToken": false,
+            "timeoutInMinutes": 0,
+            "jobCancelTimeoutInMinutes": 1,
+            "condition": "succeeded()",
+            "overrideInputs": {
+
+            }
+          },
+          "rank": 1,
+          "phaseType": "agentBasedDeployment",
+          "name": "Agent job - AIC Deployment",
+          "refName": null,
+          "workflowTasks": [
+            {
+              "taskId": "1e244d32-2dd4-4165-96fb-b7441ca9331e",
+              "version": "1.*",
+              "name": "Azure Key Vault: AS-SY-ITAppDelivery-KV",
+              "refName": "",
+              "enabled": true,
+              "alwaysRun": false,
+              "continueOnError": false,
+              "timeoutInMinutes": 0,
+              "retryCountOnTaskFailure": 0,
+              "definitionType": "task",
+              "overrideInputs": {
+
+              },
+              "condition": "succeeded()",
+              "environment": {
+
+              },
+              "inputs": {
+                "ConnectedServiceName": "7beeac3f-550e-4494-9137-162561852c65",
+                "KeyVaultName": "AS-SY-ITAppDelivery-KV",
+                "SecretsFilter": "*",
+                "RunAsPreJob": "false"
+              }
+            },
+            {
+              "taskId": "2a2f9ae0-667f-421b-8da0-4dc943261fcd",
+              "version": "1.*",
+              "name": "Task group: Claims.WCB.Messaging.AppInterface.EAS $(AppFolder)",
+              "refName": "",
+              "enabled": true,
+              "alwaysRun": true,
+              "continueOnError": true,
+              "timeoutInMinutes": 0,
+              "retryCountOnTaskFailure": 0,
+              "definitionType": "metaTask",
+              "overrideInputs": {
+
+              },
+              "condition": "succeededOrFailed()",
+              "environment": {
+
+              },
+              "inputs": {
+                "AppFolder": "$(AppFolder)",
+                "AppRootFolder": "$(AppRootFolder)",
+                "BatchServer": "$(ServerNameSY)",
+                "Password": "$(Password)",
+                "ServiceFolder": "$(ServiceFolder)",
+                "Username": "$(UsernameSY)",
+                "WebAppName": "$(WebAppName)",
+                "WebAppShortName": "$(WebAppShortName)"
+              }
+            },
+            {
+              "taskId": "6d61fd6e-e960-4048-828b-d2ce727b7785",
+              "version": "1.*",
+              "name": "Task group: QA - Robot (Install and Execute)",
+              "refName": "",
+              "enabled": true,
+              "alwaysRun": true,
+              "continueOnError": true,
+              "timeoutInMinutes": 0,
+              "retryCountOnTaskFailure": 0,
+              "definitionType": "metaTask",
+              "overrideInputs": {
+
+              },
+              "condition": "succeededOrFailed()",
+              "environment": {
+
+              },
+              "inputs": {
+
+              }
+            }
+          ]
+        }
+      ],
+      "environmentOptions": {
+        "emailNotificationType": "OnlyOnFailure",
+        "emailRecipients": "release.environment.owner;release.creator",
+        "skipArtifactsDownload": false,
+        "timeoutInMinutes": 0,
+        "enableAccessToken": false,
+        "publishDeploymentStatus": true,
+        "badgeEnabled": false,
+        "autoLinkWorkItems": false,
+        "pullRequestDeploymentEnabled": false
+      },
+      "demands": [],
+      "conditions": [
+        {
+          "name": "Development",
+          "conditionType": "environmentState",
+          "value": "4",
+          "result": null
+        }
+      ],
+      "executionPolicy": {
+        "concurrencyCount": 1,
+        "queueDepthCount": 0
+      },
+      "schedules": [],
+      "currentRelease": {
+        "id": 28483,
+        "url": "https://vsrm.dev.azure.com/wcbbc/044d2d6a-c021-46b5-8193-fb552055dcb0/_apis/Release/releases/28483",
+        "_links": {
+
+        }
+      },
+      "retentionPolicy": {
+        "daysToKeep": 30,
+        "releasesToKeep": 3,
+        "retainBuild": true
+      },
+      "processParameters": {
+
+      },
+      "properties": {
+        "LinkBoardsWorkItems": {
+          "$type": "System.String",
+          "$value": "False"
+        },
+        "BoardsEnvironmentType": {
+          "$type": "System.String",
+          "$value": "testing"
+        }
+      },
+      "preDeploymentGates": {
+        "id": 0,
+        "gatesOptions": null,
+        "gates": []
+      },
+      "postDeploymentGates": {
+        "id": 0,
+        "gatesOptions": null,
+        "gates": []
+      },
+      "environmentTriggers": [],
+      "badgeUrl": "https://vsrm.dev.azure.com/wcbbc/_apis/public/Release/badge/044d2d6a-c021-46b5-8193-fb552055dcb0/4428/33949"
+    },
+    {
+      "id": 33950,
+      "name": "SecurityReview",
+      "rank": 3,
+      "owner": {
+        "displayName": "de Costa, Alvin",
+        "url": "https://spsprodcca1.vssps.visualstudio.com/A4eba774c-c9f9-4035-b5a2-0076caa7aae7/_apis/Identities/0755e0cd-6af7-65c1-8c9a-1b2edf775833",
+        "_links": {
+          "avatar": {
+            "href": "https://dev.azure.com/wcbbc/_apis/GraphProfile/MemberAvatars/aad.MDc1NWUwY2QtNmFmNy03NWMxLThjOWEtMWIyZWRmNzc1ODMz"
+          }
+        },
+        "id": "0755e0cd-6af7-65c1-8c9a-1b2edf775833",
+        "uniqueName": "AD15244@worksafebc.com",
+        "imageUrl": "https://dev.azure.com/wcbbc/_apis/GraphProfile/MemberAvatars/aad.MDc1NWUwY2QtNmFmNy03NWMxLThjOWEtMWIyZWRmNzc1ODMz",
+        "descriptor": "aad.MDc1NWUwY2QtNmFmNy03NWMxLThjOWEtMWIyZWRmNzc1ODMz"
+      },
+      "variables": {
+
+      },
+      "variableGroups": [],
+      "preDeployApprovals": {
+        "approvals": [
+          {
+            "rank": 1,
+            "isAutomated": true,
+            "isNotificationOn": false,
+            "id": 652281
+          }
+        ],
+        "approvalOptions": {
+          "requiredApproverCount": null,
+          "releaseCreatorCanBeApprover": true,
+          "autoTriggeredAndPreviousEnvironmentApprovedCanBeSkipped": false,
+          "enforceIdentityRevalidation": false,
+          "timeoutInMinutes": 0,
+          "executionOrder": "beforeGates"
+        }
+      },
+      "deployStep": {
+        "id": 109418
+      },
+      "postDeployApprovals": {
+        "approvals": [
+          {
+            "rank": 1,
+            "isAutomated": false,
+            "isNotificationOn": false,
+            "approver": {
+              "displayName": "[TEAM FOUNDATION]\\ITAP BSES Primary Security Engineer Approvers (DL)",
+              "url": "https://spsprodcca1.vssps.visualstudio.com/A4eba774c-c9f9-4035-b5a2-0076caa7aae7/_apis/Identities/31922105-b403-4f89-a05f-2fa973c29356",
+              "_links": {
+                "avatar": {
+                  "href": "https://dev.azure.com/wcbbc/_apis/GraphProfile/MemberAvatars/aadgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTE2MTk4MDg5MDUtMzkzMzA1NTU2My0yMTY5ODUxMjQ3LTEwMzc1MDkzNDU"
+                }
+              },
+              "id": "31922105-b403-4f89-a05f-2fa973c29356",
+              "uniqueName": "vstfs:///Framework/IdentityDomain/4eba774c-c9f9-4035-b5a2-0076caa7aae7\\ITAP BSES Primary Security Engineer Approvers (DL)",
+              "imageUrl": "https://dev.azure.com/wcbbc/_apis/GraphProfile/MemberAvatars/aadgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTE2MTk4MDg5MDUtMzkzMzA1NTU2My0yMTY5ODUxMjQ3LTEwMzc1MDkzNDU",
+              "isContainer": true,
+              "descriptor": "aadgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTE2MTk4MDg5MDUtMzkzMzA1NTU2My0yMTY5ODUxMjQ3LTEwMzc1MDkzNDU"
+            },
+            "id": 652282
+          }
+        ],
+        "approvalOptions": {
+          "requiredApproverCount": null,
+          "releaseCreatorCanBeApprover": true,
+          "autoTriggeredAndPreviousEnvironmentApprovedCanBeSkipped": false,
+          "enforceIdentityRevalidation": false,
+          "timeoutInMinutes": 0,
+          "executionOrder": "afterSuccessfulGates"
+        }
+      },
+      "deployPhases": [
+        {
+          "deploymentInput": {
+            "parallelExecution": {
+              "parallelExecutionType": "none"
+            },
+            "agentSpecification": {
+              "identifier": "windows-latest"
+            },
+            "skipArtifactsDownload": false,
+            "artifactsDownloadInput": {
+              "downloadInputs": []
+            },
+            "queueId": 778,
+            "demands": [],
+            "enableAccessToken": false,
+            "timeoutInMinutes": 0,
+            "jobCancelTimeoutInMinutes": 1,
+            "condition": "succeeded()",
+            "overrideInputs": {
+
+            }
+          },
+          "rank": 1,
+          "phaseType": "agentBasedDeployment",
+          "name": "Agent job",
+          "refName": null,
+          "workflowTasks": [
+            {
+              "taskId": "9afe4065-b4ed-4242-9ab4-58b0e12ab659",
+              "version": "1.*",
+              "name": "Security Review",
+              "refName": "",
+              "enabled": true,
+              "alwaysRun": true,
+              "continueOnError": true,
+              "timeoutInMinutes": 0,
+              "retryCountOnTaskFailure": 0,
+              "definitionType": "metaTask",
+              "overrideInputs": {
+
+              },
+              "condition": "succeededOrFailed()",
+              "environment": {
+
+              },
+              "inputs": {
+                "SRAutomationPAT": "$(SRAutomationPAT)"
+              }
+            }
+          ]
+        }
+      ],
+      "environmentOptions": {
+        "emailNotificationType": "OnlyOnFailure",
+        "emailRecipients": "release.environment.owner;release.creator",
+        "skipArtifactsDownload": false,
+        "timeoutInMinutes": 0,
+        "enableAccessToken": false,
+        "publishDeploymentStatus": true,
+        "badgeEnabled": false,
+        "autoLinkWorkItems": false,
+        "pullRequestDeploymentEnabled": false
+      },
+      "demands": [],
+      "conditions": [
+        {
+          "name": "SystemTest",
+          "conditionType": "environmentState",
+          "value": "4",
+          "result": null
+        },
+        {
+          "name": "_Claims.wcb.Messaging.AppInterface.CMS_EAS",
+          "conditionType": "artifact",
+          "value": "{\"sourceBranch\":\"Release/*\",\"tags\":[],\"useBuildDefinitionBranch\":false,\"createReleaseOnBuildTagging\":false}",
+          "result": null
+        },
+        {
+          "name": "_Claims.wcb.Messaging.AppInterface.CMS_EAS",
+          "conditionType": "artifact",
+          "value": "{\"sourceBranch\":\"hotfix/*\",\"tags\":[],\"useBuildDefinitionBranch\":false,\"createReleaseOnBuildTagging\":false}",
+          "result": null
+        }
+      ],
+      "executionPolicy": {
+        "concurrencyCount": 1,
+        "queueDepthCount": 0
+      },
+      "schedules": [],
+      "currentRelease": {
+        "id": 28483,
+        "url": "https://vsrm.dev.azure.com/wcbbc/044d2d6a-c021-46b5-8193-fb552055dcb0/_apis/Release/releases/28483",
+        "_links": {
+
+        }
+      },
+      "retentionPolicy": {
+        "daysToKeep": 30,
+        "releasesToKeep": 3,
+        "retainBuild": true
+      },
+      "processParameters": {
+
+      },
+      "properties": {
+        "LinkBoardsWorkItems": {
+          "$type": "System.String",
+          "$value": "False"
+        },
+        "BoardsEnvironmentType": {
+          "$type": "System.String",
+          "$value": "unmapped"
+        }
+      },
+      "preDeploymentGates": {
+        "id": 0,
+        "gatesOptions": null,
+        "gates": []
+      },
+      "postDeploymentGates": {
+        "id": 0,
+        "gatesOptions": null,
+        "gates": []
+      },
+      "environmentTriggers": [],
+      "badgeUrl": "https://vsrm.dev.azure.com/wcbbc/_apis/public/Release/badge/044d2d6a-c021-46b5-8193-fb552055dcb0/4428/33950"
+    },
+    {
+      "id": 33951,
+      "name": "Staging",
+      "rank": 4,
+      "owner": {
+        "displayName": "de Costa, Alvin",
+        "url": "https://spsprodcca1.vssps.visualstudio.com/A4eba774c-c9f9-4035-b5a2-0076caa7aae7/_apis/Identities/0755e0cd-6af7-65c1-8c9a-1b2edf775833",
+        "_links": {
+          "avatar": {
+            "href": "https://dev.azure.com/wcbbc/_apis/GraphProfile/MemberAvatars/aad.MDc1NWUwY2QtNmFmNy03NWMxLThjOWEtMWIyZWRmNzc1ODMz"
+          }
+        },
+        "id": "0755e0cd-6af7-65c1-8c9a-1b2edf775833",
+        "uniqueName": "AD15244@worksafebc.com",
+        "imageUrl": "https://dev.azure.com/wcbbc/_apis/GraphProfile/MemberAvatars/aad.MDc1NWUwY2QtNmFmNy03NWMxLThjOWEtMWIyZWRmNzc1ODMz",
+        "descriptor": "aad.MDc1NWUwY2QtNmFmNy03NWMxLThjOWEtMWIyZWRmNzc1ODMz"
+      },
+      "variables": {
+
+      },
+      "variableGroups": [],
+      "preDeployApprovals": {
+        "approvals": [
+          {
+            "rank": 1,
+            "isAutomated": false,
+            "isNotificationOn": false,
+            "approver": {
+              "displayName": "[TEAM FOUNDATION]\\AzureDevOps_IT_AppDelivery_CM20_ReleaseApprovers",
+              "url": "https://spsprodcca1.vssps.visualstudio.com/A4eba774c-c9f9-4035-b5a2-0076caa7aae7/_apis/Identities/1b0ad761-3f88-4258-ab32-ac309a50d7e4",
+              "_links": {
+                "avatar": {
+                  "href": "https://dev.azure.com/wcbbc/_apis/GraphProfile/MemberAvatars/aadgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTI2MzkyNzA0MzUtMzgwMDU5NjgwOC0yNDM2OTU5OTM1LTc0MDE3NTY2Mg"
+                }
+              },
+              "id": "1b0ad761-3f88-4258-ab32-ac309a50d7e4",
+              "uniqueName": "vstfs:///Framework/IdentityDomain/4eba774c-c9f9-4035-b5a2-0076caa7aae7\\AzureDevOps_IT_AppDelivery_CM20_ReleaseApprovers",
+              "imageUrl": "https://dev.azure.com/wcbbc/_apis/GraphProfile/MemberAvatars/aadgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTI2MzkyNzA0MzUtMzgwMDU5NjgwOC0yNDM2OTU5OTM1LTc0MDE3NTY2Mg",
+              "isContainer": true,
+              "descriptor": "aadgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTI2MzkyNzA0MzUtMzgwMDU5NjgwOC0yNDM2OTU5OTM1LTc0MDE3NTY2Mg"
+            },
+            "id": 652283
+          }
+        ],
+        "approvalOptions": {
+          "requiredApproverCount": null,
+          "releaseCreatorCanBeApprover": true,
+          "autoTriggeredAndPreviousEnvironmentApprovedCanBeSkipped": false,
+          "enforceIdentityRevalidation": false,
+          "timeoutInMinutes": 0,
+          "executionOrder": "beforeGates"
+        }
+      },
+      "deployStep": {
+        "id": 109429
+      },
+      "postDeployApprovals": {
+        "approvals": [
+          {
+            "rank": 1,
+            "isAutomated": true,
+            "isNotificationOn": false,
+            "id": 652284
+          }
+        ],
+        "approvalOptions": {
+          "requiredApproverCount": null,
+          "releaseCreatorCanBeApprover": true,
+          "autoTriggeredAndPreviousEnvironmentApprovedCanBeSkipped": false,
+          "enforceIdentityRevalidation": false,
+          "timeoutInMinutes": 0,
+          "executionOrder": "afterSuccessfulGates"
+        }
+      },
+      "deployPhases": [
+        {
+          "deploymentInput": {
+            "parallelExecution": {
+              "parallelExecutionType": "none"
+            },
+            "agentSpecification": null,
+            "skipArtifactsDownload": false,
+            "artifactsDownloadInput": {
+              "downloadInputs": []
+            },
+            "queueId": 696,
+            "demands": [],
+            "enableAccessToken": false,
+            "timeoutInMinutes": 0,
+            "jobCancelTimeoutInMinutes": 1,
+            "condition": "succeeded()",
+            "overrideInputs": {
+
+            }
+          },
+          "rank": 1,
+          "phaseType": "agentBasedDeployment",
+          "name": "Agent job - AIC Deployment",
+          "refName": null,
+          "workflowTasks": [
+            {
+              "taskId": "1e244d32-2dd4-4165-96fb-b7441ca9331e",
+              "version": "1.*",
+              "name": "Azure Key Vault: AS-ST-ITAppDelivery-KV",
+              "refName": "",
+              "enabled": true,
+              "alwaysRun": false,
+              "continueOnError": false,
+              "timeoutInMinutes": 0,
+              "retryCountOnTaskFailure": 0,
+              "definitionType": "task",
+              "overrideInputs": {
+
+              },
+              "condition": "succeeded()",
+              "environment": {
+
+              },
+              "inputs": {
+                "ConnectedServiceName": "6dcfd661-4aad-4540-8123-17e418a899c6",
+                "KeyVaultName": "AS-ST-ITAppDelivery-KV",
+                "SecretsFilter": "*",
+                "RunAsPreJob": "false"
+              }
+            },
+            {
+              "taskId": "2a2f9ae0-667f-421b-8da0-4dc943261fcd",
+              "version": "1.*",
+              "name": "Task group: Claims.WCB.Messaging.AppInterface.EAS $(AppFolder)",
+              "refName": "",
+              "enabled": true,
+              "alwaysRun": true,
+              "continueOnError": true,
+              "timeoutInMinutes": 0,
+              "retryCountOnTaskFailure": 0,
+              "definitionType": "metaTask",
+              "overrideInputs": {
+
+              },
+              "condition": "succeededOrFailed()",
+              "environment": {
+
+              },
+              "inputs": {
+                "AppFolder": "$(AppFolder)",
+                "AppRootFolder": "$(AppRootFolder)",
+                "BatchServer": "$(ServerNameST)",
+                "Password": "$(Password)",
+                "ServiceFolder": "$(ServiceFolder)",
+                "Username": "$(UsernameST)",
+                "WebAppName": "$(WebAppName)",
+                "WebAppShortName": "$(WebAppShortName)"
+              }
+            }
+          ]
+        }
+      ],
+      "environmentOptions": {
+        "emailNotificationType": "OnlyOnFailure",
+        "emailRecipients": "release.environment.owner;release.creator",
+        "skipArtifactsDownload": false,
+        "timeoutInMinutes": 0,
+        "enableAccessToken": false,
+        "publishDeploymentStatus": true,
+        "badgeEnabled": false,
+        "autoLinkWorkItems": false,
+        "pullRequestDeploymentEnabled": false
+      },
+      "demands": [],
+      "conditions": [
+        {
+          "name": "SystemTest",
+          "conditionType": "environmentState",
+          "value": "4",
+          "result": null
+        },
+        {
+          "name": "SecurityReview",
+          "conditionType": "environmentState",
+          "value": "4",
+          "result": null
+        },
+        {
+          "name": "_Claims.wcb.Messaging.AppInterface.CMS_EAS",
+          "conditionType": "artifact",
+          "value": "{\"sourceBranch\":\"Release/*\",\"tags\":[],\"useBuildDefinitionBranch\":false,\"createReleaseOnBuildTagging\":false}",
+          "result": null
+        },
+        {
+          "name": "_Claims.wcb.Messaging.AppInterface.CMS_EAS",
+          "conditionType": "artifact",
+          "value": "{\"sourceBranch\":\"hotfix/*\",\"tags\":[],\"useBuildDefinitionBranch\":false,\"createReleaseOnBuildTagging\":false}",
+          "result": null
+        }
+      ],
+      "executionPolicy": {
+        "concurrencyCount": 1,
+        "queueDepthCount": 0
+      },
+      "schedules": [],
+      "currentRelease": {
+        "id": 28483,
+        "url": "https://vsrm.dev.azure.com/wcbbc/044d2d6a-c021-46b5-8193-fb552055dcb0/_apis/Release/releases/28483",
+        "_links": {
+
+        }
+      },
+      "retentionPolicy": {
+        "daysToKeep": 30,
+        "releasesToKeep": 3,
+        "retainBuild": true
+      },
+      "processParameters": {
+
+      },
+      "properties": {
+        "LinkBoardsWorkItems": {
+          "$type": "System.String",
+          "$value": "False"
+        },
+        "BoardsEnvironmentType": {
+          "$type": "System.String",
+          "$value": "testing"
+        }
+      },
+      "preDeploymentGates": {
+        "id": 0,
+        "gatesOptions": null,
+        "gates": []
+      },
+      "postDeploymentGates": {
+        "id": 0,
+        "gatesOptions": null,
+        "gates": []
+      },
+      "environmentTriggers": [],
+      "badgeUrl": "https://vsrm.dev.azure.com/wcbbc/_apis/public/Release/badge/044d2d6a-c021-46b5-8193-fb552055dcb0/4428/33951"
+    },
+    {
+      "id": 33952,
+      "name": "Production",
+      "rank": 5,
+      "owner": {
+        "displayName": "de Costa, Alvin",
+        "url": "https://spsprodcca1.vssps.visualstudio.com/A4eba774c-c9f9-4035-b5a2-0076caa7aae7/_apis/Identities/0755e0cd-6af7-65c1-8c9a-1b2edf775833",
+        "_links": {
+          "avatar": {
+            "href": "https://dev.azure.com/wcbbc/_apis/GraphProfile/MemberAvatars/aad.MDc1NWUwY2QtNmFmNy03NWMxLThjOWEtMWIyZWRmNzc1ODMz"
+          }
+        },
+        "id": "0755e0cd-6af7-65c1-8c9a-1b2edf775833",
+        "uniqueName": "AD15244@worksafebc.com",
+        "imageUrl": "https://dev.azure.com/wcbbc/_apis/GraphProfile/MemberAvatars/aad.MDc1NWUwY2QtNmFmNy03NWMxLThjOWEtMWIyZWRmNzc1ODMz",
+        "descriptor": "aad.MDc1NWUwY2QtNmFmNy03NWMxLThjOWEtMWIyZWRmNzc1ODMz"
+      },
+      "variables": {
+
+      },
+      "variableGroups": [],
+      "preDeployApprovals": {
+        "approvals": [
+          {
+            "rank": 1,
+            "isAutomated": false,
+            "isNotificationOn": false,
+            "approver": {
+              "displayName": "[TEAM FOUNDATION]\\ITAP BSES Secondary Security Engineer Approvers (DL)",
+              "url": "https://spsprodcca1.vssps.visualstudio.com/A4eba774c-c9f9-4035-b5a2-0076caa7aae7/_apis/Identities/7cbea124-d1b2-4144-9209-90d9de365f7d",
+              "_links": {
+                "avatar": {
+                  "href": "https://dev.azure.com/wcbbc/_apis/GraphProfile/MemberAvatars/aadgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTEzODY1ODA4ODYtMzI3NDMyOTE1My0yMTgxNTcyMDU4LTI3Njk4NzEyMTU"
+                }
+              },
+              "id": "7cbea124-d1b2-4144-9209-90d9de365f7d",
+              "uniqueName": "vstfs:///Framework/IdentityDomain/4eba774c-c9f9-4035-b5a2-0076caa7aae7\\ITAP BSES Secondary Security Engineer Approvers (DL)",
+              "imageUrl": "https://dev.azure.com/wcbbc/_apis/GraphProfile/MemberAvatars/aadgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTEzODY1ODA4ODYtMzI3NDMyOTE1My0yMTgxNTcyMDU4LTI3Njk4NzEyMTU",
+              "isContainer": true,
+              "descriptor": "aadgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTEzODY1ODA4ODYtMzI3NDMyOTE1My0yMTgxNTcyMDU4LTI3Njk4NzEyMTU"
+            },
+            "id": 652285
+          },
+          {
+            "rank": 2,
+            "isAutomated": false,
+            "isNotificationOn": false,
+            "approver": {
+              "displayName": "[TEAM FOUNDATION]\\AzureDevOps_IT_AppDelivery_CM20_ReleaseApprovers",
+              "url": "https://spsprodcca1.vssps.visualstudio.com/A4eba774c-c9f9-4035-b5a2-0076caa7aae7/_apis/Identities/1b0ad761-3f88-4258-ab32-ac309a50d7e4",
+              "_links": {
+                "avatar": {
+                  "href": "https://dev.azure.com/wcbbc/_apis/GraphProfile/MemberAvatars/aadgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTI2MzkyNzA0MzUtMzgwMDU5NjgwOC0yNDM2OTU5OTM1LTc0MDE3NTY2Mg"
+                }
+              },
+              "id": "1b0ad761-3f88-4258-ab32-ac309a50d7e4",
+              "uniqueName": "vstfs:///Framework/IdentityDomain/4eba774c-c9f9-4035-b5a2-0076caa7aae7\\AzureDevOps_IT_AppDelivery_CM20_ReleaseApprovers",
+              "imageUrl": "https://dev.azure.com/wcbbc/_apis/GraphProfile/MemberAvatars/aadgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTI2MzkyNzA0MzUtMzgwMDU5NjgwOC0yNDM2OTU5OTM1LTc0MDE3NTY2Mg",
+              "isContainer": true,
+              "descriptor": "aadgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTI2MzkyNzA0MzUtMzgwMDU5NjgwOC0yNDM2OTU5OTM1LTc0MDE3NTY2Mg"
+            },
+            "id": 652286
+          }
+        ],
+        "approvalOptions": {
+          "requiredApproverCount": null,
+          "releaseCreatorCanBeApprover": true,
+          "autoTriggeredAndPreviousEnvironmentApprovedCanBeSkipped": false,
+          "enforceIdentityRevalidation": false,
+          "timeoutInMinutes": 0,
+          "executionOrder": "beforeGates"
+        }
+      },
+      "deployStep": {
+        "id": 109416
+      },
+      "postDeployApprovals": {
+        "approvals": [
+          {
+            "rank": 1,
+            "isAutomated": true,
+            "isNotificationOn": false,
+            "id": 652287
+          }
+        ],
+        "approvalOptions": {
+          "requiredApproverCount": null,
+          "releaseCreatorCanBeApprover": false,
+          "autoTriggeredAndPreviousEnvironmentApprovedCanBeSkipped": false,
+          "enforceIdentityRevalidation": false,
+          "timeoutInMinutes": 0,
+          "executionOrder": "afterSuccessfulGates"
+        }
+      },
+      "deployPhases": [
+        {
+          "deploymentInput": {
+            "parallelExecution": {
+              "parallelExecutionType": "none"
+            },
+            "agentSpecification": null,
+            "skipArtifactsDownload": false,
+            "artifactsDownloadInput": {
+              "downloadInputs": []
+            },
+            "queueId": 696,
+            "demands": [],
+            "enableAccessToken": false,
+            "timeoutInMinutes": 0,
+            "jobCancelTimeoutInMinutes": 1,
+            "condition": "succeeded()",
+            "overrideInputs": {
+
+            }
+          },
+          "rank": 1,
+          "phaseType": "agentBasedDeployment",
+          "name": "Agent job - AIC Deployment",
+          "refName": null,
+          "workflowTasks": [
+            {
+              "taskId": "1e244d32-2dd4-4165-96fb-b7441ca9331e",
+              "version": "1.*",
+              "name": "Azure Key Vault: AS-PR-ITAppDelivery-KV",
+              "refName": "",
+              "enabled": true,
+              "alwaysRun": false,
+              "continueOnError": false,
+              "timeoutInMinutes": 0,
+              "retryCountOnTaskFailure": 0,
+              "definitionType": "task",
+              "overrideInputs": {
+
+              },
+              "condition": "succeeded()",
+              "environment": {
+
+              },
+              "inputs": {
+                "ConnectedServiceName": "72f777b9-6a15-4a6b-925c-6ffc0a1aba2b",
+                "KeyVaultName": "AS-PR-ITAppDelivery-KV",
+                "SecretsFilter": "*",
+                "RunAsPreJob": "false"
+              }
+            },
+            {
+              "taskId": "2a2f9ae0-667f-421b-8da0-4dc943261fcd",
+              "version": "1.*",
+              "name": "Task group: Claims.WCB.Messaging.AppInterface.EAS $(AppFolder)",
+              "refName": "",
+              "enabled": true,
+              "alwaysRun": true,
+              "continueOnError": true,
+              "timeoutInMinutes": 0,
+              "retryCountOnTaskFailure": 0,
+              "definitionType": "metaTask",
+              "overrideInputs": {
+
+              },
+              "condition": "succeededOrFailed()",
+              "environment": {
+
+              },
+              "inputs": {
+                "AppFolder": "$(AppFolder)",
+                "AppRootFolder": "$(AppRootFolder)",
+                "BatchServer": "$(ServerNamePR)",
+                "Password": "$(Password)",
+                "ServiceFolder": "$(ServiceFolder)",
+                "Username": "$(UsernamePR)",
+                "WebAppName": "$(WebAppName)",
+                "WebAppShortName": "$(WebAppShortName)"
+              }
+            },
+            {
+              "taskId": "d96e8c90-0fdd-11e8-a8b1-79ecfcf1be7c",
+              "version": "2.*",
+              "name": "Retain indefinitely current release",
+              "refName": "",
+              "enabled": true,
+              "alwaysRun": false,
+              "continueOnError": false,
+              "timeoutInMinutes": 0,
+              "retryCountOnTaskFailure": 0,
+              "definitionType": "task",
+              "overrideInputs": {
+
+              },
+              "condition": "succeeded()",
+              "environment": {
+
+              },
+              "inputs": {
+                "lock": "true"
+              }
+            }
+          ]
+        }
+      ],
+      "environmentOptions": {
+        "emailNotificationType": "OnlyOnFailure",
+        "emailRecipients": "release.environment.owner;release.creator",
+        "skipArtifactsDownload": false,
+        "timeoutInMinutes": 0,
+        "enableAccessToken": false,
+        "publishDeploymentStatus": true,
+        "badgeEnabled": false,
+        "autoLinkWorkItems": false,
+        "pullRequestDeploymentEnabled": false
+      },
+      "demands": [],
+      "conditions": [
+        {
+          "name": "Pre-Prod Automation",
+          "conditionType": "environmentState",
+          "value": "4",
+          "result": null
+        }
+      ],
+      "executionPolicy": {
+        "concurrencyCount": 1,
+        "queueDepthCount": 0
+      },
+      "schedules": [],
+      "currentRelease": {
+        "id": 28483,
+        "url": "https://vsrm.dev.azure.com/wcbbc/044d2d6a-c021-46b5-8193-fb552055dcb0/_apis/Release/releases/28483",
+        "_links": {
+
+        }
+      },
+      "retentionPolicy": {
+        "daysToKeep": 30,
+        "releasesToKeep": 3,
+        "retainBuild": true
+      },
+      "processParameters": {
+
+      },
+      "properties": {
+        "LinkBoardsWorkItems": {
+          "$type": "System.String",
+          "$value": "False"
+        },
+        "BoardsEnvironmentType": {
+          "$type": "System.String",
+          "$value": "unmapped"
+        }
+      },
+      "preDeploymentGates": {
+        "id": 0,
+        "gatesOptions": null,
+        "gates": []
+      },
+      "postDeploymentGates": {
+        "id": 0,
+        "gatesOptions": null,
+        "gates": []
+      },
+      "environmentTriggers": [],
+      "badgeUrl": "https://vsrm.dev.azure.com/wcbbc/_apis/public/Release/badge/044d2d6a-c021-46b5-8193-fb552055dcb0/4428/33952"
+    },
+    {
+      "id": 33953,
+      "name": "ProdSupport",
+      "rank": 6,
+      "owner": {
+        "displayName": "de Costa, Alvin",
+        "url": "https://spsprodcca1.vssps.visualstudio.com/A4eba774c-c9f9-4035-b5a2-0076caa7aae7/_apis/Identities/0755e0cd-6af7-65c1-8c9a-1b2edf775833",
+        "_links": {
+          "avatar": {
+            "href": "https://dev.azure.com/wcbbc/_apis/GraphProfile/MemberAvatars/aad.MDc1NWUwY2QtNmFmNy03NWMxLThjOWEtMWIyZWRmNzc1ODMz"
+          }
+        },
+        "id": "0755e0cd-6af7-65c1-8c9a-1b2edf775833",
+        "uniqueName": "AD15244@worksafebc.com",
+        "imageUrl": "https://dev.azure.com/wcbbc/_apis/GraphProfile/MemberAvatars/aad.MDc1NWUwY2QtNmFmNy03NWMxLThjOWEtMWIyZWRmNzc1ODMz",
+        "descriptor": "aad.MDc1NWUwY2QtNmFmNy03NWMxLThjOWEtMWIyZWRmNzc1ODMz"
+      },
+      "variables": {
+
+      },
+      "variableGroups": [],
+      "preDeployApprovals": {
+        "approvals": [
+          {
+            "rank": 1,
+            "isAutomated": false,
+            "isNotificationOn": false,
+            "approver": {
+              "displayName": "[TEAM FOUNDATION]\\AzureDevOps_IT_AppDelivery_CM20_ReleaseApprovers",
+              "url": "https://spsprodcca1.vssps.visualstudio.com/A4eba774c-c9f9-4035-b5a2-0076caa7aae7/_apis/Identities/1b0ad761-3f88-4258-ab32-ac309a50d7e4",
+              "_links": {
+                "avatar": {
+                  "href": "https://dev.azure.com/wcbbc/_apis/GraphProfile/MemberAvatars/aadgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTI2MzkyNzA0MzUtMzgwMDU5NjgwOC0yNDM2OTU5OTM1LTc0MDE3NTY2Mg"
+                }
+              },
+              "id": "1b0ad761-3f88-4258-ab32-ac309a50d7e4",
+              "uniqueName": "vstfs:///Framework/IdentityDomain/4eba774c-c9f9-4035-b5a2-0076caa7aae7\\AzureDevOps_IT_AppDelivery_CM20_ReleaseApprovers",
+              "imageUrl": "https://dev.azure.com/wcbbc/_apis/GraphProfile/MemberAvatars/aadgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTI2MzkyNzA0MzUtMzgwMDU5NjgwOC0yNDM2OTU5OTM1LTc0MDE3NTY2Mg",
+              "isContainer": true,
+              "descriptor": "aadgp.Uy0xLTktMTU1MTM3NDI0NS0xMjA0NDAwOTY5LTI0MDI5ODY0MTMtMjE3OTQwODYxNi0zLTI2MzkyNzA0MzUtMzgwMDU5NjgwOC0yNDM2OTU5OTM1LTc0MDE3NTY2Mg"
+            },
+            "id": 652288
+          }
+        ],
+        "approvalOptions": {
+          "requiredApproverCount": null,
+          "releaseCreatorCanBeApprover": true,
+          "autoTriggeredAndPreviousEnvironmentApprovedCanBeSkipped": false,
+          "enforceIdentityRevalidation": false,
+          "timeoutInMinutes": 0,
+          "executionOrder": "beforeGates"
+        }
+      },
+      "deployStep": {
+        "id": 109415
+      },
+      "postDeployApprovals": {
+        "approvals": [
+          {
+            "rank": 1,
+            "isAutomated": true,
+            "isNotificationOn": false,
+            "id": 652289
+          }
+        ],
+        "approvalOptions": {
+          "requiredApproverCount": null,
+          "releaseCreatorCanBeApprover": false,
+          "autoTriggeredAndPreviousEnvironmentApprovedCanBeSkipped": false,
+          "enforceIdentityRevalidation": false,
+          "timeoutInMinutes": 0,
+          "executionOrder": "afterSuccessfulGates"
+        }
+      },
+      "deployPhases": [
+        {
+          "deploymentInput": {
+            "parallelExecution": {
+              "parallelExecutionType": "none"
+            },
+            "agentSpecification": null,
+            "skipArtifactsDownload": false,
+            "artifactsDownloadInput": {
+              "downloadInputs": []
+            },
+            "queueId": 696,
+            "demands": [],
+            "enableAccessToken": false,
+            "timeoutInMinutes": 0,
+            "jobCancelTimeoutInMinutes": 1,
+            "condition": "succeeded()",
+            "overrideInputs": {
+
+            }
+          },
+          "rank": 1,
+          "phaseType": "agentBasedDeployment",
+          "name": "Agent job - AIC Deployment",
+          "refName": null,
+          "workflowTasks": [
+            {
+              "taskId": "1e244d32-2dd4-4165-96fb-b7441ca9331e",
+              "version": "1.*",
+              "name": "Azure Key Vault: AS-PS-ITAppDelivery-KV",
+              "refName": "",
+              "enabled": true,
+              "alwaysRun": false,
+              "continueOnError": false,
+              "timeoutInMinutes": 0,
+              "retryCountOnTaskFailure": 0,
+              "definitionType": "task",
+              "overrideInputs": {
+
+              },
+              "condition": "succeeded()",
+              "environment": {
+
+              },
+              "inputs": {
+                "ConnectedServiceName": "e4638f7a-0872-42f7-9717-89da9e218d13",
+                "KeyVaultName": "AS-PS-ITAppDelivery-KV",
+                "SecretsFilter": "*",
+                "RunAsPreJob": "false"
+              }
+            },
+            {
+              "taskId": "2a2f9ae0-667f-421b-8da0-4dc943261fcd",
+              "version": "1.*",
+              "name": "Task group: Claims.WCB.Messaging.AppInterface.EAS $(AppFolder)",
+              "refName": "",
+              "enabled": true,
+              "alwaysRun": true,
+              "continueOnError": true,
+              "timeoutInMinutes": 0,
+              "retryCountOnTaskFailure": 0,
+              "definitionType": "metaTask",
+              "overrideInputs": {
+
+              },
+              "condition": "succeededOrFailed()",
+              "environment": {
+
+              },
+              "inputs": {
+                "AppFolder": "$(AppFolder)",
+                "AppRootFolder": "$(AppRootFolder)",
+                "BatchServer": "$(ServerNamePS)",
+                "Password": "$(Password)",
+                "ServiceFolder": "$(ServiceFolder)",
+                "Username": "$(UsernamePS)",
+                "WebAppName": "$(WebAppName)",
+                "WebAppShortName": "$(WebAppShortName)"
+              }
+            }
+          ]
+        }
+      ],
+      "environmentOptions": {
+        "emailNotificationType": "OnlyOnFailure",
+        "emailRecipients": "release.environment.owner;release.creator",
+        "skipArtifactsDownload": false,
+        "timeoutInMinutes": 0,
+        "enableAccessToken": false,
+        "publishDeploymentStatus": true,
+        "badgeEnabled": false,
+        "autoLinkWorkItems": false,
+        "pullRequestDeploymentEnabled": false
+      },
+      "demands": [],
+      "conditions": [],
+      "executionPolicy": {
+        "concurrencyCount": 1,
+        "queueDepthCount": 0
+      },
+      "schedules": [],
+      "currentRelease": {
+        "id": 0,
+        "url": "https://vsrm.dev.azure.com/wcbbc/044d2d6a-c021-46b5-8193-fb552055dcb0/_apis/Release/releases/0",
+        "_links": {
+
+        }
+      },
+      "retentionPolicy": {
+        "daysToKeep": 30,
+        "releasesToKeep": 3,
+        "retainBuild": true
+      },
+      "processParameters": {
+
+      },
+      "properties": {
+        "LinkBoardsWorkItems": {
+          "$type": "System.String",
+          "$value": "False"
+        },
+        "BoardsEnvironmentType": {
+          "$type": "System.String",
+          "$value": "production"
+        }
+      },
+      "preDeploymentGates": {
+        "id": 0,
+        "gatesOptions": null,
+        "gates": []
+      },
+      "postDeploymentGates": {
+        "id": 0,
+        "gatesOptions": null,
+        "gates": []
+      },
+      "environmentTriggers": [],
+      "badgeUrl": "https://vsrm.dev.azure.com/wcbbc/_apis/public/Release/badge/044d2d6a-c021-46b5-8193-fb552055dcb0/4428/33953"
+    },
+    {
+      "id": 37091,
+      "name": "Pre-Prod Automation",
+      "rank": 7,
+      "owner": {
+        "displayName": "Broderick, Daniel",
+        "url": "https://spsprodcca1.vssps.visualstudio.com/A4eba774c-c9f9-4035-b5a2-0076caa7aae7/_apis/Identities/0bd03f42-4ab6-6c15-b926-6248d8acb95b",
+        "_links": {
+          "avatar": {
+            "href": "https://dev.azure.com/wcbbc/_apis/GraphProfile/MemberAvatars/aad.MGJkMDNmNDItNGFiNi03YzE1LWI5MjYtNjI0OGQ4YWNiOTVi"
+          }
+        },
+        "id": "0bd03f42-4ab6-6c15-b926-6248d8acb95b",
+        "uniqueName": "DB57088@worksafebc.com",
+        "imageUrl": "https://dev.azure.com/wcbbc/_apis/GraphProfile/MemberAvatars/aad.MGJkMDNmNDItNGFiNi03YzE1LWI5MjYtNjI0OGQ4YWNiOTVi",
+        "inactive": true,
+        "descriptor": "aad.MGJkMDNmNDItNGFiNi03YzE1LWI5MjYtNjI0OGQ4YWNiOTVi"
+      },
+      "variables": {
+
+      },
+      "variableGroups": [],
+      "preDeployApprovals": {
+        "approvals": [
+          {
+            "rank": 1,
+            "isAutomated": true,
+            "isNotificationOn": false,
+            "id": 566351
+          }
+        ],
+        "approvalOptions": {
+          "requiredApproverCount": null,
+          "releaseCreatorCanBeApprover": false,
+          "autoTriggeredAndPreviousEnvironmentApprovedCanBeSkipped": false,
+          "enforceIdentityRevalidation": false,
+          "timeoutInMinutes": 0,
+          "executionOrder": "beforeGates"
+        }
+      },
+      "deployStep": {
+        "id": 252491
+      },
+      "postDeployApprovals": {
+        "approvals": [
+          {
+            "rank": 1,
+            "isAutomated": true,
+            "isNotificationOn": false,
+            "id": 566352
+          }
+        ],
+        "approvalOptions": {
+          "requiredApproverCount": null,
+          "releaseCreatorCanBeApprover": false,
+          "autoTriggeredAndPreviousEnvironmentApprovedCanBeSkipped": false,
+          "enforceIdentityRevalidation": false,
+          "timeoutInMinutes": 0,
+          "executionOrder": "beforeGates"
+        }
+      },
+      "deployPhases": [
+        {
+          "deploymentInput": {
+            "parallelExecution": {
+              "parallelExecutionType": "none"
+            },
+            "agentSpecification": {
+              "identifier": "windows-latest"
+            },
+            "skipArtifactsDownload": false,
+            "artifactsDownloadInput": {
+              "downloadInputs": []
+            },
+            "queueId": 778,
+            "demands": [],
+            "enableAccessToken": false,
+            "timeoutInMinutes": 0,
+            "jobCancelTimeoutInMinutes": 1,
+            "condition": "succeeded()",
+            "overrideInputs": {
+
+            }
+          },
+          "rank": 1,
+          "phaseType": "agentBasedDeployment",
+          "name": "Agent job",
+          "refName": null,
+          "workflowTasks": [
+            {
+              "taskId": "3969d3ff-ac31-4bad-b21d-611e9f267436",
+              "version": "1.*",
+              "name": "Security Review Secondary",
+              "refName": "",
+              "enabled": true,
+              "alwaysRun": true,
+              "continueOnError": true,
+              "timeoutInMinutes": 0,
+              "retryCountOnTaskFailure": 0,
+              "definitionType": "metaTask",
+              "overrideInputs": {
+
+              },
+              "condition": "succeededOrFailed()",
+              "environment": {
+
+              },
+              "inputs": {
+                "SnykClientId": "$(SnykClientId)",
+                "SnykClientSecret": "$(SnykClientSecret)",
+                "SRAutomationPAT": "$(SRAutomationPAT)"
+              }
+            }
+          ]
+        }
+      ],
+      "environmentOptions": {
+        "emailNotificationType": "OnlyOnFailure",
+        "emailRecipients": "release.environment.owner;release.creator",
+        "skipArtifactsDownload": false,
+        "timeoutInMinutes": 0,
+        "enableAccessToken": false,
+        "publishDeploymentStatus": true,
+        "badgeEnabled": false,
+        "autoLinkWorkItems": false,
+        "pullRequestDeploymentEnabled": false
+      },
+      "demands": [],
+      "conditions": [
+        {
+          "name": "Staging",
+          "conditionType": "environmentState",
+          "value": "4",
+          "result": null
+        }
+      ],
+      "executionPolicy": {
+        "concurrencyCount": 1,
+        "queueDepthCount": 0
+      },
+      "schedules": [],
+      "currentRelease": {
+        "id": 0,
+        "url": "https://vsrm.dev.azure.com/wcbbc/044d2d6a-c021-46b5-8193-fb552055dcb0/_apis/Release/releases/0",
+        "_links": {
+
+        }
+      },
+      "retentionPolicy": {
+        "daysToKeep": 30,
+        "releasesToKeep": 3,
+        "retainBuild": true
+      },
+      "processParameters": {
+
+      },
+      "properties": {
+        "LinkBoardsWorkItems": {
+          "$type": "System.String",
+          "$value": "False"
+        }
+      },
+      "preDeploymentGates": {
+        "id": 0,
+        "gatesOptions": null,
+        "gates": []
+      },
+      "postDeploymentGates": {
+        "id": 0,
+        "gatesOptions": null,
+        "gates": []
+      },
+      "environmentTriggers": [],
+      "badgeUrl": "https://vsrm.dev.azure.com/wcbbc/_apis/public/Release/badge/044d2d6a-c021-46b5-8193-fb552055dcb0/4428/37091"
+    }
+  ],
+  "artifacts": [
+    {
+      "sourceId": "044d2d6a-c021-46b5-8193-fb552055dcb0:1258",
+      "type": "Build",
+      "alias": "_Claims.wcb.Messaging.AppInterface.CMS_EAS",
+      "definitionReference": {
+        "artifactSourceDefinitionUrl": {
+          "id": "https://dev.azure.com/wcbbc/_permalink/_build/index?collectionId=dc216ba3-25e9-46a8-823a-fb77a81f2a9f&projectId=044d2d6a-c021-46b5-8193-fb552055dcb0&definitionId=1258",
+          "name": ""
+        },
+        "defaultVersionBranch": {
+          "id": "",
+          "name": ""
+        },
+        "defaultVersionSpecific": {
+          "id": "",
+          "name": ""
+        },
+        "defaultVersionTags": {
+          "id": "",
+          "name": ""
+        },
+        "defaultVersionType": {
+          "id": "latestType",
+          "name": "Latest"
+        },
+        "definition": {
+          "id": "1258",
+          "name": "Claims.wcb.Messaging.AppInterface.CMS_EAS"
+        },
+        "definitions": {
+          "id": "",
+          "name": ""
+        },
+        "IsMultiDefinitionType": {
+          "id": "False",
+          "name": "False"
+        },
+        "project": {
+          "id": "044d2d6a-c021-46b5-8193-fb552055dcb0",
+          "name": "IT-App-Delivery"
+        },
+        "repository": {
+          "id": "",
+          "name": ""
+        }
+      },
+      "isPrimary": true,
+      "isRetained": false
+    },
+    {
+      "sourceId": "044d2d6a-c021-46b5-8193-fb552055dcb0:d19a11f7-0843-46fa-bf51-58f743615d35",
+      "type": "Git",
+      "alias": "_SharedDeploymentScripts",
+      "definitionReference": {
+        "branches": {
+          "id": "master",
+          "name": "master"
+        },
+        "checkoutNestedSubmodules": {
+          "id": "True",
+          "name": "Any nested submodules within"
+        },
+        "checkoutSubmodules": {
+          "id": "",
+          "name": ""
+        },
+        "defaultVersionSpecific": {
+          "id": "",
+          "name": ""
+        },
+        "defaultVersionType": {
+          "id": "latestFromBranchType",
+          "name": "Latest from the default branch"
+        },
+        "definition": {
+          "id": "d19a11f7-0843-46fa-bf51-58f743615d35",
+          "name": "SharedDeploymentScripts"
+        },
+        "fetchDepth": {
+          "id": "",
+          "name": ""
+        },
+        "gitLfsSupport": {
+          "id": "",
+          "name": ""
+        },
+        "project": {
+          "id": "044d2d6a-c021-46b5-8193-fb552055dcb0",
+          "name": "IT-App-Delivery"
+        }
+      },
+      "isRetained": false
+    }
+  ],
+  "triggers": [],
+  "releaseNameFormat": "$(Build.BuildNumber).r$(rev:r)",
+  "tags": [],
+  "properties": {
+    "DefinitionCreationSource": {
+      "$type": "System.String",
+      "$value": "ReleaseClone"
+    },
+    "IntegrateJiraWorkItems": {
+      "$type": "System.String",
+      "$value": "false"
+    },
+    "IntegrateBoardsWorkItems": {
+      "$type": "System.String",
+      "$value": "False"
+    }
+  },
+  "id": 4428,
+  "name": "Claims.WCB.Messaging.AppInterface.CMS_EAS - Unified - Cloud",
+  "path": "\\",
+  "projectReference": null,
+  "url": "https://vsrm.dev.azure.com/wcbbc/044d2d6a-c021-46b5-8193-fb552055dcb0/_apis/Release/definitions/4428",
+  "_links": {
+    "self": {
+      "href": "https://vsrm.dev.azure.com/wcbbc/044d2d6a-c021-46b5-8193-fb552055dcb0/_apis/Release/definitions/4428"
+    },
+    "web": {
+      "href": "https://dev.azure.com/wcbbc/044d2d6a-c021-46b5-8193-fb552055dcb0/_release?definitionId=4428"
+    }
+  }
+}
