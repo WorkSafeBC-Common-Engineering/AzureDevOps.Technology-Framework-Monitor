@@ -25,6 +25,11 @@ namespace ProjectData
             return GetServiceProvider().GetRequiredKeyedService<T>(serviceKey);
         }
 
+        public static IServiceScope CreateScope()
+        {
+            return GetServiceProvider().CreateScope();
+        }
+
         private static IServiceProvider GetServiceProvider()
         {
             // TODO: Remove this bridge when callers can use injected dependencies instead of static factories.

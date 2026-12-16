@@ -22,7 +22,8 @@ namespace RepoScan.Storage.SqlServer
 
         async Task<IEnumerable<DataModels.FileItem>> IReadFileItem.ReadAsync()
         {
-            using var reader = GetReader();
+            using var operation = GetReader();
+            var reader = operation.Service;
             var fileItems = new List<DataModels.FileItem>();
             foreach (var item in await reader.GetFilesAsync())
             {
@@ -42,9 +43,9 @@ namespace RepoScan.Storage.SqlServer
 
         async Task<IEnumerable<DataModels.FileItem>> IReadFileItem.ReadAsync(string repoId)
         {
-            using var reader = GetReader();
+            using var operation = GetReader();
 
-            var repoFiles = await reader.GetFilesAsync(repoId);
+            var repoFiles = await operation.Service.GetFilesAsync(repoId);
 
             return [.. repoFiles.Select(f => new DataModels.FileItem
             {
@@ -58,7 +59,8 @@ namespace RepoScan.Storage.SqlServer
 
         async Task<IEnumerable<DataModels.FileItem>> IReadFileItem.ReadDetailsAsync()
         {
-            using var reader = GetReader();
+            using var operation = GetReader();
+            var reader = operation.Service;
             var fileItems = new List<DataModels.FileItem>();
             foreach (var item in await reader.GetFilesAsync())
             {
@@ -89,9 +91,9 @@ namespace RepoScan.Storage.SqlServer
 
         async Task<IEnumerable<DataModels.FileItem>> IReadFileItem.YamlReadAsync(string repoId)
         {
-            using var reader = GetReader();
+            using var operation = GetReader();
 
-            var repoFiles = await reader.GetYamlFilesAsync(repoId);
+            var repoFiles = await operation.Service.GetYamlFilesAsync(repoId);
 
             return [.. repoFiles.Select(f => new DataModels.FileItem
             {
@@ -105,8 +107,8 @@ namespace RepoScan.Storage.SqlServer
 
         async Task<IEnumerable<DataModels.FileItem>> IReadFileItem.ReadPropertiesForFileTypeAsync(FileItemType fileType, string property, string value)
         {
-            using var reader = GetReader();
-            var files = await reader.GetFilesWithPropertiesAsync(fileType, property, value);
+            using var operation = GetReader();
+            var files = await operation.Service.GetFilesWithPropertiesAsync(fileType, property, value);
 
             var dataFiles = files.Select(f => new DataModels.FileItem
             {
@@ -130,7 +132,8 @@ namespace RepoScan.Storage.SqlServer
 
         async Task IWriteFileItem.WriteAsync(DataModels.FileItem item, bool saveDetails, bool forceDetails)
         {
-            using var writer = GetWriter();
+            using var operation = GetWriter();
+            var writer = operation.Service;
 
             var fileItem = new ProjectData.FileItem(fileLogger)
             {
@@ -146,7 +149,8 @@ namespace RepoScan.Storage.SqlServer
 
         async Task IWriteFileItem.DeleteAsync(DataModels.FileItem item)
         {
-            using var writer = GetWriter();
+            using var operation = GetWriter();
+            var writer = operation.Service;
 
             var fileItem = new ProjectData.FileItem(fileLogger)
             {
@@ -160,12 +164,12 @@ namespace RepoScan.Storage.SqlServer
 
         #region Private Methods
 
-        private static IStorageWriter GetWriter()
+        private static DataStorage.StorageOperation<IStorageWriter> GetWriter()
         {
             return DataStorage.StorageFactory.GetStorageWriter();
         }
 
-        private static IStorageReader GetReader()
+        private static DataStorage.StorageOperation<IStorageReader> GetReader()
         {
             return DataStorage.StorageFactory.GetStorageReader();
         }

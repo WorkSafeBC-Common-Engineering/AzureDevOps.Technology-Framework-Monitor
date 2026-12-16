@@ -21,7 +21,8 @@ namespace RepoScan.Storage.SqlServer
 
         async Task IWriteFileDetails.WriteAsync(DataModels.FileDetails item, bool forceDetails)
         {
-            using var writer = GetWriter();
+            using var operation = GetWriter();
+            var writer = operation.Service;
             var fileItem = new ProjectData.FileItem(fileLogger)
             {
                 Id = item.Id,
@@ -61,7 +62,8 @@ namespace RepoScan.Storage.SqlServer
 
         async Task IWriteFileDetails.DeleteAsync(DataModels.FileDetails item)
         {
-            using var writer = GetWriter();
+            using var operation = GetWriter();
+            var writer = operation.Service;
             var fileItem = new ProjectData.FileItem(fileLogger)
             {
                 Id = item.Id,
@@ -78,7 +80,7 @@ namespace RepoScan.Storage.SqlServer
 
         #region Private Methods
 
-        private static IStorageWriter GetWriter()
+        private static DataStorage.StorageOperation<IStorageWriter> GetWriter()
         {
             return DataStorage.StorageFactory.GetStorageWriter();
         }

@@ -298,8 +298,8 @@ namespace RuntimeMetricsScanner
         {
             var filePath = metrics.ProjectPath.Replace('\\', '/');
             var fileItem = new ProjectData.FileItem(fileLogger) { RepositoryId = new Guid(repositoryId), Path = filePath };
-            var writer = Storage.StorageFactory.GetStorageWriter();
-            await writer.SaveMetricsAsync(fileItem, null, metrics);
+            using var operation = Storage.StorageFactory.GetStorageWriter();
+            await operation.Service.SaveMetricsAsync(fileItem, null, metrics);
         }
 
         #endregion

@@ -5,6 +5,7 @@ using RepoScan.DataModels;
 
 using DataStorage = Storage;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace RepoScan.Storage.SqlServer
@@ -15,8 +16,8 @@ namespace RepoScan.Storage.SqlServer
 
         async Task<IEnumerable<NuGetFeed>> IReadNuGet.ListFeedsAsync()
         {
-            using var reader = GetReader();
-            return await reader.GetNuGetFeedsAsync();
+            using var operation = GetReader();
+            return (await operation.Service.GetNuGetFeedsAsync()).ToArray();
         }
 
         #endregion
@@ -25,21 +26,21 @@ namespace RepoScan.Storage.SqlServer
 
         async Task<int> IWriteNuGet.SavePackageAsync(NuGetPackage package)
         {
-            using var writer = DataStorage.StorageFactory.GetStorageWriter();
-            return await writer.SaveNuGetPackageAsync(package);
+            using var operation = DataStorage.StorageFactory.GetStorageWriter();
+            return await operation.Service.SaveNuGetPackageAsync(package);
         }
 
         async Task IWriteNuGet.CleanupAsync(IEnumerable<int> packageIds)
         {
-            using var writer = DataStorage.StorageFactory.GetStorageWriter();
-            await writer.CleanupNuGetPackagesAsync(packageIds);
+            using var operation = DataStorage.StorageFactory.GetStorageWriter();
+            await operation.Service.CleanupNuGetPackagesAsync(packageIds);
         }
 
         #endregion
 
         #region Private Methods
 
-        private static IStorageReader GetReader()
+        private static DataStorage.StorageOperation<IStorageReader> GetReader()
         {
             return DataStorage.StorageFactory.GetStorageReader();
         }

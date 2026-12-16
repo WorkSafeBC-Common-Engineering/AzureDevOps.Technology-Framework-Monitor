@@ -42,8 +42,8 @@ namespace TfmScanWithToken
             services.AddTransient<IRuntimeMetricsScanner, RuntimeMetricsScanner.Scanner>();
             services.AddKeyedTransient<IScanner, AzureDevOpsScannerFramework.Scanner>("AzureDevOps");
 
-            services.AddKeyedTransient<IStorageWriter, ProjectScannerSaveToSqlServer.Save>("SqlServerStorage");
-            services.AddKeyedTransient<IStorageReader, ProjectScannerSaveToSqlServer.Read>("SqlServerStorage");
+            services.AddKeyedScoped<IStorageWriter, ProjectScannerSaveToSqlServer.Save>("SqlServerStorage");
+            services.AddKeyedScoped<IStorageReader, ProjectScannerSaveToSqlServer.Read>("SqlServerStorage");
 
             foreach (var fileType in new[]
             {

@@ -96,8 +96,11 @@
         public Owner? Owner { get; set; }
         public Variables? Variables { get; set; }
         public object[] VariableGroups { get; set; } = [];
+        // Approval metadata is not consumed by the scanner; avoid materializing its identity graphs.
+        [Newtonsoft.Json.JsonIgnore]
         public Predeployapprovals? PreDeployApprovals { get; set; }
         public Deploystep? DeployStep { get; set; }
+        [Newtonsoft.Json.JsonIgnore]
         public Postdeployapprovals? PostDeployApprovals { get; set; }
         public Deployphase[] DeployPhases { get; set; } = [];
         public Environmentoptions? EnvironmentOptions { get; set; }

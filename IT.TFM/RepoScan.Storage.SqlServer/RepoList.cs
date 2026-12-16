@@ -16,7 +16,8 @@ namespace RepoScan.Storage.SqlServer
         {
             var list = new List<RepositoryItem>();
 
-            using var reader = GetReader();
+            using var operation = GetReader();
+            var reader = operation.Service;
             var org = await reader.GetOrganizationAsync(projectId, repositoryId);
 
             if (org == null)
@@ -80,8 +81,8 @@ namespace RepoScan.Storage.SqlServer
 
         async Task<IEnumerable<string>> IReadRepoList.GetRepositoryIdsAsync()
         {
-            using var reader = GetReader();
-            return await reader.GetRepositoryIdsAsync();
+            using var operation = GetReader();
+            return (await operation.Service.GetRepositoryIdsAsync()).ToArray();
         }
 
         #endregion
@@ -90,7 +91,8 @@ namespace RepoScan.Storage.SqlServer
 
         async Task<int> IWriteRepoList.WriteAsync(RepositoryItem item, int projectId, bool repoOnly)
         {
-            using var writer = GetWriter();
+            using var operation = GetWriter();
+            var writer = operation.Service;
             int organizationId = 0;
 
             if (!repoOnly)
@@ -140,12 +142,12 @@ namespace RepoScan.Storage.SqlServer
 
         #region Private Methods
 
-        private static IStorageWriter GetWriter()
+        private static DataStorage.StorageOperation<IStorageWriter> GetWriter()
         {
             return DataStorage.StorageFactory.GetStorageWriter();
         }
 
-        private static IStorageReader GetReader()
+        private static DataStorage.StorageOperation<IStorageReader> GetReader()
         {
             return DataStorage.StorageFactory.GetStorageReader();
         }

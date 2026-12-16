@@ -18,8 +18,8 @@ namespace RepoScan.Storage.SqlServer
         async Task IWriteDeploymentSettings.WriteAsync(ProjectData.FileItem file)
         {
             int pipelineId;
-            using var reader = DataStorage.StorageFactory.GetStorageReader();
-            var pipelines = await reader.GetPipelinesByFileReferenceAsync(file.RepositoryId.ToString("D"), file.Path);
+            using var readOperation = DataStorage.StorageFactory.GetStorageReader();
+            var pipelines = await readOperation.Service.GetPipelinesByFileReferenceAsync(file.RepositoryId.ToString("D"), file.Path);
 
             foreach (var pipeline in pipelines)
             {
@@ -30,7 +30,8 @@ namespace RepoScan.Storage.SqlServer
 
                 pipelineId = pipeline.Id;
 
-                using var writer = DataStorage.StorageFactory.GetStorageWriter();
+                using var writeOperation = DataStorage.StorageFactory.GetStorageWriter();
+                var writer = writeOperation.Service;
 
                 await writer.DeleteDeploymentSettingsAsync(pipelineId);
                 await writer.WriteDeploymentSettingsAsync(pipelineId, file.DeploymentSettings);
@@ -40,12 +41,13 @@ namespace RepoScan.Storage.SqlServer
         async Task IWriteDeploymentSettings.WriteAsync(Guid projectId, int pipelineId, ProjectData.DeploymentSettings settings)
         {
             ProjectData.Pipeline pipeline;
-            using (var reader = DataStorage.StorageFactory.GetStorageReader())
+            using (var readOperation = DataStorage.StorageFactory.GetStorageReader())
             {
-                pipeline = await reader.GetPipelineAsync(projectId.ToString("D"), pipelineId);
+                pipeline = await readOperation.Service.GetPipelineAsync(projectId.ToString("D"), pipelineId);
             }
 
-            using var writer = DataStorage.StorageFactory.GetStorageWriter();
+            using var writeOperation = DataStorage.StorageFactory.GetStorageWriter();
+            var writer = writeOperation.Service;
 
             await writer.DeleteDeploymentSettingsAsync(pipeline.Id);
             await writer.WriteDeploymentSettingsAsync(pipeline.Id, settings);

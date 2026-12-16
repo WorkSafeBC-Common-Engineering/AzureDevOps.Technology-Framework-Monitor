@@ -214,7 +214,8 @@ namespace RepoScan.FileLocator
                         fileInfo.RepositoryId = repoItem.RepositoryId;
                         var metrics = GetMetrics(fileInfo, currentBasePath);
 
-                        var writer = Storage.StorageFactory.GetStorageWriter();
+                        using var operation = Storage.StorageFactory.GetStorageWriter();
+                        var writer = operation.Service;
 
                         foreach (var projectFile in metrics.Keys)
                         {

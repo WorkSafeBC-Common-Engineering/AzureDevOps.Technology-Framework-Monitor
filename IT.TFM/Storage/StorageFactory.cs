@@ -1,24 +1,48 @@
-﻿using ProjectData;
+﻿using Microsoft.Extensions.DependencyInjection;
+
+using ProjectData;
 using ProjectData.Interfaces;
+
+using System;
 
 namespace Storage
 {
     public static class StorageFactory
     {
-        public static IStorageWriter GetStorageWriter()
+        public static StorageOperation<IStorageWriter> GetStorageWriter()
         {
-            var instance = ServiceProviderAccessor.GetRequiredKeyedService<IStorageWriter>(Settings.Storage);
-            instance.Initialize(Settings.Configuration);
-
-            return instance;
+            return GetStorageWriter(Settings.Storage, Settings.Configuration);
         }
 
-        public static IStorageReader GetStorageReader()
+        public static StorageOperation<IStorageReader> GetStorageReader()
         {
-            var instance = ServiceProviderAccessor.GetRequiredKeyedService<IStorageReader>(Settings.Storage);
-            instance.Initialize(Settings.Configuration);
+            return GetStorageReader(Settings.Storage, Settings.Configuration);
+        }
 
-            return instance;
+        internal static StorageOperation<IStorageWriter> GetStorageWriter(object storageKey, string configuration)
+        {
+            return CreateOperation<IStorageWriter>(storageKey, writer => writer.Initialize(configuration));
+        }
+
+        internal static StorageOperation<IStorageReader> GetStorageReader(object storageKey, string configuration)
+        {
+            return CreateOperation<IStorageReader>(storageKey, reader => reader.Initialize(configuration));
+        }
+
+        private static StorageOperation<T> CreateOperation<T>(object storageKey, Action<T> initialize) where T : class
+        {
+            var scope = ServiceProviderAccessor.CreateScope();
+            try
+            {
+                var service = scope.ServiceProvider.GetRequiredKeyedService<T>(storageKey);
+                initialize(service);
+                return new StorageOperation<T>(scope, service);
+            }
+            catch
+            {
+                scope.Dispose();
+                throw;
+            }
         }
     }
 }

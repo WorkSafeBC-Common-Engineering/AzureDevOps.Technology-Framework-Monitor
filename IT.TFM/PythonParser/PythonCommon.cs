@@ -242,8 +242,8 @@ namespace PythonFileParser
                     return;
                 }
 
-                using var reader = StorageFactory.GetStorageReader();
-                var versions = reader.GetEolVersions()
+                using var operation = StorageFactory.GetStorageReader();
+                var versions = operation.Service.GetEolVersions()
                                      .Where(v => v.Version.StartsWith("python", StringComparison.OrdinalIgnoreCase))
                                      .Select(v => new
                                      {

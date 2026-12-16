@@ -33,8 +33,11 @@ namespace PythonVersionUnitTests
             Assert.IsType<AzureDevOpsScannerFramework.Scanner>(provider.GetRequiredKeyedService<IScanner>("AzureDevOps"));
             Assert.IsType<NuGetScanner.Scanner>(provider.GetRequiredService<INuGetScanner>());
             Assert.IsType<RuntimeMetricsScanner.Scanner>(provider.GetRequiredService<IRuntimeMetricsScanner>());
-            Assert.IsType<ProjectScannerSaveToSqlServer.Save>(provider.GetRequiredKeyedService<IStorageWriter>("SqlServerStorage"));
-            Assert.IsType<ProjectScannerSaveToSqlServer.Read>(provider.GetRequiredKeyedService<IStorageReader>("SqlServerStorage"));
+            using var storageScope = provider.CreateScope();
+            Assert.IsType<ProjectScannerSaveToSqlServer.Save>(storageScope.ServiceProvider.GetRequiredKeyedService<IStorageWriter>("SqlServerStorage"));
+            Assert.IsType<ProjectScannerSaveToSqlServer.Read>(storageScope.ServiceProvider.GetRequiredKeyedService<IStorageReader>("SqlServerStorage"));
+            Assert.Throws<InvalidOperationException>(() => provider.GetRequiredKeyedService<IStorageWriter>("SqlServerStorage"));
+            Assert.Throws<InvalidOperationException>(() => provider.GetRequiredKeyedService<IStorageReader>("SqlServerStorage"));
             Assert.IsType<VisualStudioMetricsScanner.MetricsScanner>(provider.GetRequiredKeyedService<IMetricsScanner>("VSSolution"));
             Assert.IsType<NuGetFileParser.NuspecParser>(provider.GetRequiredKeyedService<IFileParser>("Nuspec"));
             Assert.IsType<NuGetFileParser.ProjectPackagesParser>(provider.GetRequiredKeyedService<IFileParser>("NuGetPkgConfig"));
