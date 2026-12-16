@@ -815,14 +815,23 @@ namespace AzureDevOps
                 // Handle variable groups if needed
                 GroupId = groupId;
                 var content = await CallApiAsync(GetUrl(getVariableGroupUrl));
-                var groupData = JObject.Parse(content)["variables"]
-                    ?.ToObject<Dictionary<string, AzDoReleaseVariable>>()
-                    ?? throw new JsonSerializationException($"The variable group {groupId} response did not contain a variables object.");
 
-                foreach (var groupVariable in groupData)
+                try
                 {
-                    envSettings.Variables[$"vargroup.{groupVariable.Key}"] = groupVariable.Value.Value ?? string.Empty;
+                    var groupData = JObject.Parse(content)["variables"]
+                        ?.ToObject<Dictionary<string, AzDoReleaseVariable>>()
+                        ?? throw new JsonSerializationException($"The variable group {groupId} response did not contain a variables object.");
+
+                    foreach (var groupVariable in groupData)
+                    {
+                        envSettings.Variables[$"vargroup.{groupVariable.Key}"] = groupVariable.Value.Value ?? string.Empty;
+                    }
                 }
+                catch
+                {
+                    continue;
+                }
+
             }
 
             envSettings.Pool = await GetQueueNameAsync(environment.DeployPhases);
