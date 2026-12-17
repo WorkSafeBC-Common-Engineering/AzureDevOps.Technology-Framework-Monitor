@@ -1,10 +1,12 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 using ProjectData;
 using RepoScan.FileLocator;
 
 using System;
 using System.Configuration;
+using System.Threading;
 using System.Threading.Tasks;
 
 using RepoFileScan = RepoScan.FileLocator;
@@ -29,49 +31,76 @@ namespace TfmScanWithToken
             using var provider = ServiceRegistration.CreateProvider();
             ServiceProviderAccessor.Initialize(provider);
 
-            var threadCount = GetTotalThreads(args);
-            var forceDetails = GetForceDetails(args);
-            var excludedProjects = GetExclusions(args);
-            GetParts(args);
-            GetExtendedLogging(args);
-
-            var projectId = GetProjectId(args);
-            var repositoryId = GetRepositoryId(args);
-
-            if (partOne)
+            var logger = provider.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(Program));
+            using var heartbeatCancellation = new CancellationTokenSource();
+            var heartbeatThread = new Thread(() => RunHeartbeat(logger, heartbeatCancellation.Token))
             {
-                await RepoScanAsync(provider.GetRequiredService<Scanner>(), projectId, repositoryId, excludedProjects);
-            }
+                IsBackground = true,
+                Name = "Pipeline heartbeat"
+            };
+            heartbeatThread.Start();
 
-            if (partTwo)
+            try
             {
-                await FileScanAsync(provider.GetRequiredService<FileProcessor>(), threadCount, forceDetails, projectId, repositoryId, excludedProjects);
-            }
+                var threadCount = GetTotalThreads(args);
+                var forceDetails = GetForceDetails(args);
+                var excludedProjects = GetExclusions(args);
+                GetParts(args);
+                GetExtendedLogging(args);
 
-            if (partThree)
-            {
-                await PipelineScanAsync(provider.GetRequiredService<PipelineScanner>(), threadCount, repositoryId);
-            }
+                var projectId = GetProjectId(args);
+                var repositoryId = GetRepositoryId(args);
 
-            if (partFour)
-            {
-                await FileDetailsAsync(provider.GetRequiredService<FileDetails>(), threadCount, forceDetails, projectId, repositoryId);
-            }
+                if (partOne)
+                {
+                    await RepoScanAsync(provider.GetRequiredService<Scanner>(), projectId, repositoryId, excludedProjects);
+                }
 
-            if (partFive)
-            {
-                await NuGetFeedScan();
-            }
+                if (partTwo)
+                {
+                    await FileScanAsync(provider.GetRequiredService<FileProcessor>(), threadCount, forceDetails, projectId, repositoryId, excludedProjects);
+                }
 
-            if (partSix)
-            {
-                await GetRuntimeMetrics(provider.GetRequiredService<RuntimeMetricsScan>(), projectId, repositoryId, excludedProjects);
-            }
+                if (partThree)
+                {
+                    await PipelineScanAsync(provider.GetRequiredService<PipelineScanner>(), threadCount, repositoryId);
+                }
+
+                if (partFour)
+                {
+                    await FileDetailsAsync(provider.GetRequiredService<FileDetails>(), threadCount, forceDetails, projectId, repositoryId);
+                }
+
+                if (partFive)
+                {
+                    await NuGetFeedScan();
+                }
+
+                if (partSix)
+                {
+                    await GetRuntimeMetrics(provider.GetRequiredService<RuntimeMetricsScan>(), projectId, repositoryId, excludedProjects);
+                }
 
 #if DEBUG
-            Console.WriteLine("Press any key to exit.");
-            Console.ReadKey();
+                Console.WriteLine("Press any key to exit.");
+                Console.ReadKey();
 #endif
+            }
+            finally
+            {
+                heartbeatCancellation.Cancel();
+                heartbeatThread.Join();
+            }
+        }
+
+        internal static void RunHeartbeat(ILogger logger, CancellationToken cancellationToken)
+        {
+            ArgumentNullException.ThrowIfNull(logger);
+
+            while (!cancellationToken.WaitHandle.WaitOne(TimeSpan.FromMinutes(1)))
+            {
+                logger.LogInformation("ping");
+            }
         }
 
         private static async Task RepoScanAsync(Scanner scanner, string projectId, string repositoryId, string[] excludedProjects)

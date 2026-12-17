@@ -127,6 +127,11 @@ contents are unchanged. The static `TfmScanWithToken` entry point is not registe
 with DI and writes its scan start/completion messages directly to the console;
 the scan services it resolves continue to use injected loggers.
 
+`TfmScanWithToken` also runs a background heartbeat thread that logs `ping` at
+information level every minute, starting after the first minute, to keep Azure
+DevOps pipeline output active during long scans. It stops when the entry point
+exits, including on errors, before the logging provider is disposed.
+
 The existing `-l true` argument (or `extendedLogging` app setting) still enables
 additional scanner diagnostics. Normal progress, warnings, and errors do not require
 extended logging.

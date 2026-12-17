@@ -90,7 +90,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{515CB69E
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Unit Tests", "Unit Tests", "{21298B37-E7E4-4499-9FE5-A4B9BD7E985A}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PythonVersionUnitTests", "Tests\UnitTests\PythonVersionUnitTests\PythonVersionUnitTests.csproj", "{2186779E-ACD8-4F6C-8922-FF465B669DD9}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TfmUnitTests", "Tests\UnitTests\PythonVersionUnitTests\TfmUnitTests.csproj", "{2186779E-ACD8-4F6C-8922-FF465B669DD9}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
